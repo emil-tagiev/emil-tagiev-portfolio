@@ -84,9 +84,9 @@
 }
 
 .btn-primary {
-  padding: 0 26px 0 28px;
-  min-height: 52px;
-  font-size: 1.02rem;
+  padding: 0 20px 0 22px;
+  min-height: 44px;
+  font-size: 0.92rem;
   color: #fff;
   background: var(--grad-btn);
   box-shadow:
@@ -119,9 +119,9 @@
 }
 
 .btn-glass {
-  padding: 0 22px 0 24px;
-  min-height: 52px;
-  font-size: 1.02rem;
+  padding: 0 20px 0 22px;
+  min-height: 44px;
+  font-size: 0.92rem;
   color: var(--ink);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
   border: 1px solid var(--line-2);
