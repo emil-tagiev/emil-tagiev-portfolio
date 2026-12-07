@@ -91,8 +91,6 @@ export const projects: Project[] = [
       { value: 'JS', label: 'JavaScript in Microsoft MakeCode, with comments' },
       { value: '1', label: 'recorded performance demonstration' },
     ],
-    // PLACEHOLDER: this is the same link as Project 02. Replace it with the
-    // robot video, then set videoIsPlaceholder to false.
     video: 'https://youtu.be/Fp0fmm4t4a4',
     videoIsPlaceholder: false,
     color: '#3fd0c9',

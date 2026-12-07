@@ -34,8 +34,6 @@ All text lives in `src/data/` — no need to touch components.
 | The five orbiting universe objects | `src/data/sections.ts` |
 | Portrait | `src/assets/portrait-*.webp` |
 
-**Project 03 video:** it currently reuses the Project 02 link as a placeholder. In `src/data/projects.ts`, paste the robot video URL into `video` for project `'03'` and set `videoIsPlaceholder: false` — the yellow note on the page disappears.
-
 ## Structure
 
 ```
