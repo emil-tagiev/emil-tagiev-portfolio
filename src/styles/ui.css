@@ -251,7 +251,9 @@
   will-change: transform;
 }
 .reveal-text .wi.grad-text {
-  padding-right: 0.04em;
+  /* The gradient only paints inside this box, so leave room for g, y, p */
+  padding: 0 0.04em 0.14em 0;
+  margin-bottom: -0.14em;
 }
 
 /* ───────────────────────── Dot-matrix hover (video tabs/cells) ───────────────────────── */

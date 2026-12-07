@@ -23,8 +23,7 @@ export function Portrait() {
         .from('.portrait-img', { scale: 1.18, filter: 'blur(14px) brightness(1.6)', duration: 1.6, ease: 'expo.out' }, 0.35)
         .fromTo('.portrait-scan', { yPercent: -100, opacity: 1 }, { yPercent: 900, opacity: 0, duration: 1.5, ease: 'power2.inOut' }, 0.4)
         .from('.portrait-aura', { opacity: 0, scale: 0.7, duration: 1.8, ease: 'power2.out' }, 0.2)
-        .from('.portrait-tag', { y: 20, opacity: 0, duration: 0.9, ease: 'expo.out' }, 1.1)
-        .from('.portrait-orbit', { opacity: 0, scale: 0.85, duration: 1.4, ease: 'expo.out' }, 0.9);
+        .from('.portrait-tag', { y: 20, opacity: 0, duration: 0.9, ease: 'expo.out' }, 1.1);
     }, el);
     return () => ctx.revert();
   }, []);
@@ -60,12 +59,6 @@ export function Portrait() {
   return (
     <div ref={ref} className="portrait">
       <div className="portrait-aura" aria-hidden="true" data-parallax="0.08" />
-      <svg className="portrait-orbit" viewBox="0 0 400 400" aria-hidden="true">
-        <ellipse cx="200" cy="200" rx="196" ry="70" transform="rotate(-18 200 200)" />
-        <circle r="4" className="portrait-sat">
-          <animateMotion dur="14s" repeatCount="indefinite" path="M4,200 a196,70 0 1,0 392,0 a196,70 0 1,0 -392,0" rotate="0" />
-        </circle>
-      </svg>
       <div className="portrait-tilt">
         <div className="portrait-frame">
           <div className="portrait-bg" aria-hidden="true" />

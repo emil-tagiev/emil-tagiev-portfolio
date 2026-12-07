@@ -43,6 +43,7 @@
 }
 .hero-copy h1 {
   margin-top: 4px;
+  font-size: clamp(2.5rem, 1.45rem + 3.9vw, 4.6rem);
 }
 .hero-role {
   font-family: var(--font-display);
@@ -85,7 +86,7 @@
   .hero-grid .portrait {
     width: min(74vw, 330px);
   }
-  .portrait-tag {
+  .hero-grid .portrait-tag {
     white-space: normal;
     bottom: 12px;
   }
@@ -115,26 +116,6 @@
     radial-gradient(35% 40% at 70% 70%, rgba(130, 100, 255, 0.28), transparent 70%),
     radial-gradient(30% 30% at 25% 75%, rgba(30, 170, 200, 0.2), transparent 70%);
   filter: blur(20px);
-}
-.portrait-orbit {
-  position: absolute;
-  inset: -2% -14%;
-  width: 128%;
-  height: auto;
-  top: 34%;
-  z-index: 2;
-  overflow: visible;
-  pointer-events: none;
-}
-.portrait-orbit ellipse {
-  fill: none;
-  stroke: rgba(170, 190, 255, 0.28);
-  stroke-width: 1;
-  stroke-dasharray: 2 5;
-}
-.portrait-sat {
-  fill: #e8eeff;
-  filter: drop-shadow(0 0 6px #7fb2ff);
 }
 .portrait-tilt {
   position: relative;
