@@ -1,0 +1,499 @@
+/*
+  DESIGN SYSTEM — Emil Tagiev portfolio
+  Voice:   calm, precise, technical; a student exploring, never boasting.
+  Idea:    an engineer's night-time workspace — a framed blueprint grid
+           (hairlines + crosshairs) in which a small digital universe glows.
+  Colour:  midnight ground, graphite panels, silver ink, one blue→cyan light,
+           a whisper of violet for depth.
+  Type:    Inter Tight (display, tight tracking) + Inter (text) + JetBrains Mono (code only).
+  Layout:  a 1312px framed column; sections divided by hairlines with + markers;
+           sticky 1/3 + 2/3 feature splits; full-bleed glow for moments.
+*/
+
+:root {
+  color-scheme: dark;
+
+  /* ground → surface */
+  --bg: #06070d;
+  --bg-2: #090b14;
+  --panel: #0b0e19;
+  --panel-2: #0f1220;
+  --raised: #151a2b;
+  --graphite: #1b2031;
+
+  /* lines */
+  --line: rgba(150, 165, 210, 0.1);
+  --line-2: rgba(160, 175, 220, 0.16);
+  --line-3: rgba(175, 190, 235, 0.26);
+
+  /* ink */
+  --ink: #e9ebf3;
+  --ink-2: #a5abbe;
+  --ink-3: #6c7388;
+  --silver: #c8cee0;
+
+  /* light */
+  --blue: #3b8cff;
+  --cyan: #3cc6ff;
+  --violet: #8b7cff;
+  --teal: #1aa9be;
+  --green: #3ddc97;
+  --grad: linear-gradient(92deg, #2d74f0 0%, #3aa4f5 48%, #45d0ff 100%);
+  --grad-btn: linear-gradient(180deg, #3aa7ff 0%, #1677e8 100%);
+
+  /* type */
+  --font-display: 'Inter Tight Variable', 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --fs-hero: clamp(2.75rem, 1.6rem + 4.6vw, 5.4rem);
+  --fs-h2: clamp(2.2rem, 1.5rem + 2.9vw, 3.9rem);
+  --fs-h3: clamp(1.6rem, 1.25rem + 1.3vw, 2.35rem);
+  --fs-lead: clamp(1.05rem, 0.98rem + 0.3vw, 1.22rem);
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+  --fs-label: 0.8125rem;
+
+  /* layout */
+  --frame: 1312px;
+  --gutter: clamp(20px, 4.4vw, 58px);
+  --nav-h: 68px;
+  --r-s: 10px;
+  --r: 16px;
+  --r-l: 24px;
+  --r-xl: 32px;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--bg);
+  scroll-padding-top: calc(var(--nav-h) + 16px);
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 var(--fs-body) / 1.6 var(--font);
+  font-feature-settings: 'cv11', 'ss01', 'ss03';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  text-rendering: optimizeLegibility;
+}
+
+img,
+svg,
+canvas,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+::selection {
+  background: rgba(59, 140, 255, 0.35);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 540;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--fs-hero);
+  line-height: 0.98;
+  letter-spacing: -0.048em;
+}
+
+h2 {
+  font-size: var(--fs-h2);
+  line-height: 1.02;
+  letter-spacing: -0.042em;
+}
+
+h3 {
+  font-size: var(--fs-h3);
+  line-height: 1.08;
+  letter-spacing: -0.032em;
+}
+
+h4 {
+  font-size: 1.125rem;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  font-weight: 560;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.lead {
+  font-size: var(--fs-lead);
+  line-height: 1.6;
+  color: var(--ink-2);
+  max-width: 34em;
+}
+
+.muted {
+  color: var(--ink-2);
+}
+
+.faint {
+  color: var(--ink-3);
+}
+
+.grad-text {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  left: 16px;
+  top: -60px;
+  z-index: 200;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--raised);
+  border: 1px solid var(--line-3);
+  transition: top 0.2s var(--ease);
+}
+.skip-link:focus {
+  top: 12px;
+}
+
+/* ───────────────────────── Frame + sections ───────────────────────── */
+
+.frame {
+  position: relative;
+  max-width: var(--frame);
+  margin-inline: auto;
+  border-inline: 1px solid var(--line);
+}
+
+.sec {
+  position: relative;
+  border-bottom: 1px solid var(--line);
+}
+
+.pad {
+  padding: clamp(64px, 9vw, 128px) var(--gutter);
+}
+
+.pad-s {
+  padding: clamp(40px, 6vw, 72px) var(--gutter);
+}
+
+.center {
+  text-align: center;
+  display: grid;
+  justify-items: center;
+}
+
+.center .lead {
+  margin-inline: auto;
+}
+
+.stack-s > * + * {
+  margin-top: 14px;
+}
+.stack > * + * {
+  margin-top: 22px;
+}
+.stack-l > * + * {
+  margin-top: 34px;
+}
+
+/* crosshair markers on the frame lines */
+.x {
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  pointer-events: none;
+  z-index: 2;
+}
+.x::before,
+.x::after {
+  content: '';
+  position: absolute;
+  background: var(--line-3);
+}
+.x::before {
+  left: 8px;
+  top: 0;
+  width: 1px;
+  height: 17px;
+}
+.x::after {
+  top: 8px;
+  left: 0;
+  height: 1px;
+  width: 17px;
+}
+.x.bl {
+  left: -9px;
+  bottom: -9px;
+}
+.x.br {
+  right: -9px;
+  bottom: -9px;
+}
+.x.tl {
+  left: -9px;
+  top: -9px;
+}
+.x.tr {
+  right: -9px;
+  top: -9px;
+}
+
+/* sticky split: 1/3 aside + 2/3 panels (the video's feature sections) */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+
+.split-aside {
+  padding: clamp(48px, 7vw, 96px) var(--gutter);
+  border-right: 1px solid var(--line);
+}
+
+.split-aside-inner {
+  position: sticky;
+  top: calc(var(--nav-h) + 72px);
+}
+
+.split-aside-inner > * + * {
+  margin-top: 22px;
+}
+
+.split-main > * + * {
+  border-top: 1px solid var(--line);
+}
+
+.panel {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 28px;
+  min-height: clamp(420px, 52vw, 600px);
+  padding: clamp(32px, 4.5vw, 56px) clamp(20px, 3.6vw, 44px) clamp(28px, 3.8vw, 44px);
+  overflow: hidden;
+}
+
+.panel-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 280px;
+}
+
+.caption {
+  display: grid;
+  gap: 8px;
+  max-width: 36em;
+}
+
+.caption-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}
+
+.caption-kicker svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.caption p {
+  color: var(--ink);
+  font-size: 1.04rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .split-aside {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .split-aside-inner {
+    position: static;
+  }
+}
+
+/* ───────────────────────── Ambient atmosphere ───────────────────────── */
+
+.atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(1200px 700px at 12% -10%, rgba(41, 68, 150, 0.22), transparent 60%),
+    radial-gradient(900px 600px at 100% 10%, rgba(88, 62, 170, 0.12), transparent 60%),
+    radial-gradient(1000px 800px at 50% 120%, rgba(18, 92, 120, 0.14), transparent 60%),
+    linear-gradient(180deg, #070912 0%, #06070d 40%, #070812 100%);
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.5;
+  will-change: transform;
+}
+.orb.a {
+  width: 42vw;
+  height: 42vw;
+  left: -10vw;
+  top: 18vh;
+  background: radial-gradient(circle, rgba(46, 90, 210, 0.32), transparent 65%);
+  animation: drift-a 38s var(--ease-io) infinite alternate;
+}
+.orb.b {
+  width: 36vw;
+  height: 36vw;
+  right: -8vw;
+  top: 48vh;
+  background: radial-gradient(circle, rgba(118, 86, 230, 0.22), transparent 65%);
+  animation: drift-b 46s var(--ease-io) infinite alternate;
+}
+.orb.c {
+  width: 30vw;
+  height: 30vw;
+  left: 34vw;
+  top: 90vh;
+  background: radial-gradient(circle, rgba(24, 150, 180, 0.16), transparent 65%);
+  animation: drift-a 52s var(--ease-io) infinite alternate-reverse;
+}
+
+@keyframes drift-a {
+  to {
+    transform: translate3d(14vw, -12vh, 0) scale(1.15);
+  }
+}
+@keyframes drift-b {
+  to {
+    transform: translate3d(-16vw, 10vh, 0) scale(0.9);
+  }
+}
+
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.particles {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+
+.spotlight {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    520px circle at var(--sx, 50%) var(--sy, -20%),
+    rgba(120, 160, 255, 0.075),
+    rgba(120, 140, 255, 0.025) 40%,
+    transparent 70%
+  );
+  transition: opacity 0.6s var(--ease);
+}
+
+main {
+  position: relative;
+  z-index: 2;
+  padding-top: var(--nav-h);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
