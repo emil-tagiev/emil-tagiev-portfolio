@@ -38,15 +38,6 @@ export default function Contact() {
         </div>
         <div className="ccard" data-reveal>
           <span className="ccard-k">
-            <Icon name="mail" size={16} /> Personal email
-          </span>
-          <a href={`mailto:${profile.personalEmail}`} className="ccard-v">
-            {profile.personalEmail}
-          </a>
-          <EmailAction address={profile.personalEmail} size="m" />
-        </div>
-        <div className="ccard" data-reveal>
-          <span className="ccard-k">
             <Icon name="pin" size={16} /> Studying at
           </span>
           <span className="ccard-v">{profile.university}</span>

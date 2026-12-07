@@ -104,9 +104,6 @@ export function Footer() {
             <li>
               <a href={`mailto:${profile.email}`}>{profile.email}</a>
             </li>
-            <li>
-              <a href={`mailto:${profile.personalEmail}`}>{profile.personalEmail}</a>
-            </li>
           </ul>
         </div>
       </div>

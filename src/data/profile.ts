@@ -12,8 +12,6 @@ export const profile = {
   course: 'SITE 1101',
   /** University address — the primary contact. */
   email: 'etagiev28257@ada.edu.az',
-  /** Personal address, listed in the contact section of the brief. */
-  personalEmail: 'etagiev28257@gmail.com',
   status: 'Currently exploring Cloud Engineering & DevOps',
   ambition: 'To become a Cloud Engineer and develop expertise in DevOps Engineering.',
   intro: [
