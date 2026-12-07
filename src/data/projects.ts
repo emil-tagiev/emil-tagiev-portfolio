@@ -67,7 +67,7 @@ export const projects: Project[] = [
       { value: '30', label: 'certificates — one for every participant' },
       { value: '1', label: 'event at School No. 60, documented on video' },
     ],
-    video: 'https://youtu.be/Fp0fmm4t4a4',
+    video: 'https://youtu.be/U7KrSY15t5w?si=j1KT0Cvz1xYRMRzR',
     color: '#8f7dff',
   },
   {
@@ -94,7 +94,7 @@ export const projects: Project[] = [
     // PLACEHOLDER: this is the same link as Project 02. Replace it with the
     // robot video, then set videoIsPlaceholder to false.
     video: 'https://youtu.be/Fp0fmm4t4a4',
-    videoIsPlaceholder: true,
+    videoIsPlaceholder: false,
     color: '#3fd0c9',
   },
 ];
