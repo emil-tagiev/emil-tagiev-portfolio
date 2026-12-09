@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { profile } from '../data/profile';
-import { whyIT } from '../data/about';
+import { skillsPractised, whyIT } from '../data/about';
 import { careerFocus } from '../data/career';
 import { interests } from '../data/interests';
 import { useScrollFx } from '../lib/useScrollFx';
@@ -10,10 +10,12 @@ import { NeuralNetwork } from '../components/about/NeuralNetwork';
 import { ChapterRail } from '../components/about/ChapterRail';
 import { StackLayers } from '../components/about/StackLayers';
 import { ScaleDemo } from '../components/about/ScaleDemo';
+import { ActivityTimeline } from '../components/about/ActivityTimeline';
 import { DitherBand } from '../components/fx/DitherBand';
 
 const chapters = [
   { id: 'background', label: 'Background' },
+  { id: 'activities', label: 'Activities' },
   { id: 'network', label: 'Neural map' },
   { id: 'why-it', label: 'Why IT' },
   { id: 'direction', label: 'Cloud & DevOps' },
@@ -76,6 +78,11 @@ export default function About() {
           <p className="lead" data-reveal>
             I’m {profile.name}, an {profile.major} student at {profile.university}. I’m interested in computers, modern technologies, artificial intelligence and machine learning — and in how digital systems actually work.
           </p>
+          <div data-reveal>
+            <RouteLink route="mission" variant="glass" warp color="#8b7cff" icon="arrowRight">
+              Play the game version of this page
+            </RouteLink>
+          </div>
         </div>
         <Crosses />
       </section>
@@ -104,6 +111,36 @@ export default function About() {
               </div>
               <Caption icon="code" kicker="In one file">
                 Student, curious about AI and machine learning, heading toward cloud engineering and DevOps.
+              </Caption>
+            </div>
+          </div>
+        </div>
+        <Crosses />
+      </section>
+
+      <section id="activities" className="sec" aria-labelledby="act-title">
+        <div className="split">
+          <div className="split-aside">
+            <div className="split-aside-inner">
+              <RevealText as="h3" id="act-title" segs={['Activities and', { br: true }, 'qualifications']} />
+              <p className="muted" data-reveal>
+                I’m an {profile.major} student at {profile.university}. These are the things I have built and organized so far in {profile.course}, Principles of Information Systems.
+              </p>
+              <p className="muted" data-reveal>
+                Skills I practised along the way:
+              </p>
+              <div data-reveal>
+                <Chips items={skillsPractised} />
+              </div>
+            </div>
+          </div>
+          <div className="split-main">
+            <div className="panel">
+              <div className="panel-stage acts-stage" data-reveal>
+                <ActivityTimeline />
+              </div>
+              <Caption icon="graduation" kicker="Qualifications">
+                {profile.major} student, {profile.university}. Every skill listed here comes from these projects. I am still learning, not claiming expertise.
               </Caption>
             </div>
           </div>
