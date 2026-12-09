@@ -2,13 +2,10 @@ import { useState } from 'react';
 import { youTubeId } from '../../data/projects';
 import { Icon } from './Icon';
 
-const LINK_MODE = import.meta.env.VITE_VIDEO_MODE === 'link';
-
 /**
  * Lightweight YouTube embed ("facade"). It shows a designed poster first and
  * loads the real player only when the visitor presses play, which keeps the
- * page fast. In the claude.ai preview build (VITE_VIDEO_MODE=link), where
- * third-party players are blocked, the poster opens the video on YouTube.
+ * page fast.
  */
 export function YouTube({ video, title, color, placeholderNote }: { video: string; title: string; color: string; placeholderNote?: string }) {
   const id = youTubeId(video);
@@ -19,7 +16,7 @@ export function YouTube({ video, title, color, placeholderNote }: { video: strin
   const poster = (
     <>
       <span className="yt-art" aria-hidden="true" />
-      {thumbOk && !LINK_MODE && (
+      {thumbOk && (
         <img
           className="yt-thumb"
           src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
@@ -34,7 +31,7 @@ export function YouTube({ video, title, color, placeholderNote }: { video: strin
       </span>
       <span className="yt-caption">
         <span>{title}</span>
-        <span className="yt-caption-sub">{LINK_MODE ? 'Opens on YouTube' : 'Play video'}</span>
+        <span className="yt-caption-sub">Play video</span>
       </span>
     </>
   );
@@ -50,10 +47,6 @@ export function YouTube({ video, title, color, placeholderNote }: { video: strin
             referrerPolicy="strict-origin-when-cross-origin"
             allowFullScreen
           />
-        ) : LINK_MODE ? (
-          <a className="yt-poster" href={watchUrl} target="_blank" rel="noopener noreferrer" aria-label={`Watch “${title}” on YouTube`}>
-            {poster}
-          </a>
         ) : (
           <button type="button" className="yt-poster" onClick={() => setPlaying(true)} aria-label={`Play video: ${title}`}>
             {poster}
