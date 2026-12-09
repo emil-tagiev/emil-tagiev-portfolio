@@ -55,7 +55,14 @@ export function RouteLink({ route, children, variant = 'ghost', icon = 'chevronR
     navigate(route, warp ? { origin, color } : undefined);
   };
   return (
-    <a ref={ref} href={hrefFor(route)} onClick={onClick} className={`btn btn-${variant} ${className}`} style={style}>
+    <a
+      ref={ref}
+      href={hrefFor(route)}
+      onClick={onClick}
+      className={`btn btn-${variant} ${className}`}
+      // The button glows in the colour of the page it leads to.
+      style={color ? ({ '--btn-tint': color, ...style } as CSSProperties) : style}
+    >
       <span className="btn-label">{children}</span>
       {icon && <Icon name={icon} size={variant === 'ghost' ? 15 : 17} className="btn-icon" />}
     </a>

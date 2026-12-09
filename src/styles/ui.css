@@ -158,6 +158,158 @@
   box-shadow: 0 0 24px -6px rgba(100, 150, 255, 0.35);
 }
 
+/* ───────────────────────── Living buttons ─────────────────────────
+   Every .btn except the navbar "Get in touch" gets three layers of light:
+   1. ::after: a bright spark that keeps circling the border (conic gradient
+      masked to a 1px ring, its angle animated through @property);
+   2. ::before: a soft halo in the button's tint that breathes in and out;
+   3. the background: a spotlight that follows the cursor (--mx / --my are
+      written by src/lib/buttonLight.ts).
+   --btn-tint is the colour of the page a button leads to (RouteLink passes
+   its `color`), so each button glows in its own destination's colour. */
+@property --btn-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --btn-spot {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.btn:not(.nav-cta) {
+  --btn-tint: #6aa8ff;
+  --btn-ring: 0.6;
+  --btn-speed: 5s;
+  --btn-halo: 0 0 20px -2px color-mix(in srgb, var(--btn-tint) 42%, transparent);
+  --btn-halo-hover:
+    0 0 22px 0 color-mix(in srgb, var(--btn-tint) 55%, transparent),
+    0 0 52px 4px color-mix(in srgb, var(--btn-tint) 22%, transparent);
+  --mx: 50%;
+  --my: 50%;
+  background:
+    radial-gradient(110px circle at var(--mx) var(--my), rgb(255 255 255 / calc(var(--btn-spot) * var(--btn-spot-max, 0.16))), transparent 70%),
+    var(--btn-fill);
+  transition:
+    transform 0.45s var(--ease),
+    box-shadow 0.45s var(--ease),
+    border-color 0.45s var(--ease),
+    color 0.3s var(--ease),
+    --btn-spot 0.45s var(--ease);
+}
+.btn:not(.nav-cta)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: none;
+  filter: none;
+  box-shadow: var(--btn-halo);
+  opacity: 1;
+  pointer-events: none;
+  transition: box-shadow 0.5s var(--ease);
+  animation: btn-breathe 3.4s var(--ease-io) infinite alternate;
+}
+.btn:not(.nav-cta)::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--btn-angle),
+    transparent 0deg 190deg,
+    color-mix(in srgb, var(--btn-tint) 45%, transparent) 270deg,
+    var(--btn-tint) 322deg,
+    #fff 348deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: var(--btn-ring);
+  pointer-events: none;
+  transition: opacity 0.45s var(--ease);
+  animation: btn-orbit var(--btn-speed) linear infinite;
+}
+/* Neighbouring buttons start at different points, so they never move in lockstep. */
+.btn:not(.nav-cta):nth-of-type(2n)::after {
+  animation-delay: -2.1s;
+}
+.btn:not(.nav-cta):nth-of-type(2n)::before {
+  animation-delay: -1.7s;
+}
+
+.btn:not(.nav-cta):hover,
+.btn:not(.nav-cta):focus-visible {
+  --btn-spot: 1;
+}
+.btn:not(.nav-cta):hover::before,
+.btn:not(.nav-cta):focus-visible::before {
+  box-shadow: var(--btn-halo-hover);
+}
+.btn:not(.nav-cta):hover::after,
+.btn:not(.nav-cta):focus-visible::after {
+  opacity: 1;
+}
+.btn:not(.nav-cta):active {
+  transform: scale(0.97);
+  transition-duration: 0.12s;
+}
+
+.btn-primary:not(.nav-cta) {
+  --btn-fill: var(--grad-btn);
+  --btn-tint: #7cc4ff;
+  --btn-ring: 0.9;
+  --btn-speed: 4s;
+  --btn-spot-max: 0.3;
+  --btn-halo: 0 0 20px -2px color-mix(in srgb, var(--btn-tint) 50%, transparent);
+  --btn-halo-hover:
+    0 0 26px 2px color-mix(in srgb, var(--btn-tint) 70%, transparent),
+    0 0 64px 8px color-mix(in srgb, var(--btn-tint) 30%, transparent);
+}
+.btn-glass:not(.nav-cta) {
+  --btn-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
+  --btn-tint: #8f9dff;
+  --btn-ring: 0.9;
+}
+.btn-glass:not(.nav-cta):hover {
+  --btn-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.035));
+}
+.btn-ghost:not(.nav-cta) {
+  --btn-fill: linear-gradient(rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.045));
+  --btn-ring: 0.6;
+  --btn-speed: 6.5s;
+  --btn-halo: 0 0 14px -3px color-mix(in srgb, var(--btn-tint) 30%, transparent);
+}
+.btn-ghost:not(.nav-cta):hover {
+  --btn-fill: linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08));
+}
+.btn-ghost:not(.nav-cta):hover .btn-icon {
+  color: var(--ink);
+}
+
+@keyframes btn-orbit {
+  to {
+    --btn-angle: 360deg;
+  }
+}
+@keyframes btn-breathe {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .btn-row {
   display: flex;
   flex-wrap: wrap;
