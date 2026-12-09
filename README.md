@@ -1,6 +1,23 @@
 # Emil Tagiev — Interactive Portfolio
 
-Personal portfolio for **SITE 1101, ADA University**. A dark, framed-grid site (inspired by the reference recording) with an interactive 3D **Digital Universe** at its heart.
+Personal portfolio for **SITE 1101 — Principles of Information Systems, ADA University**. A dark, framed-grid site with an interactive 3D **Digital Universe** at its heart, built as a React + TypeScript single-page app and hosted on GitHub Pages.
+
+- **Live site:** https://emil-tagiev.github.io
+- **Repository:** https://github.com/emil-tagiev/emil-tagiev.github.io
+
+## Assignment checklist
+
+| Requirement | Where to find it |
+| --- | --- |
+| Home page with a profile photo and a short summary | `#home` — `src/pages/Home.tsx`, photo in `src/components/home/Portrait.tsx` |
+| About page: background, qualifications, activities | `#about` — `src/pages/About.tsx` (Background, Activities and qualifications, Why IT, Cloud & DevOps) |
+| Projects page: Project 1, Project 2 (Hour of Code), Project 3 (Robotics), each with title, description and image | `#projects` — overview cards in `src/components/projects/ProjectCards.tsx`; full pages `#project-01` … `#project-03` with video and an interactive demo |
+| Navigation bar and footer | `src/components/layout/Navbar.tsx`, `src/components/layout/Footer.tsx` |
+| Icon linking to this GitHub repository | "GitHub @emil-tagiev" button at the bottom of every page (`Footer.tsx`) |
+| Modular, clean code and a README | components, pages, data and styles in separate folders (see **Structure**); this file |
+| Commits showing progress | the commit history of `main` |
+| Hosted on GitHub Pages | https://emil-tagiev.github.io (see **Publish**) |
+| Bonus: interactive gamified About page | `#mission` — **Cosmic Probe**, the game version of the About page (see below) |
 
 ## Run it
 
@@ -15,9 +32,10 @@ Requires Node.js 18 or newer.
 
 ## Publish
 
-The live site is **https://emil-tagiev.github.io**, served by GitHub Pages from the `gh-pages` branch.
+The live site is **https://emil-tagiev.github.io**. `npm run build` produces a static `dist/` folder; all paths are relative and navigation uses hash routes (`#about`, `#projects`…), so it works on any static host without extra configuration.
 
-`npm run build` produces a static `dist/` folder. All paths are relative and navigation uses hash routes (`#about`, `#projects`…), so it works on any static host without extra configuration. To publish a new version, run from the project folder:
+- **Automatic:** every push to `main` runs the GitHub Actions workflow in `.github/workflows/deploy.yml`, which installs the dependencies, type-checks, builds and deploys the site to GitHub Pages.
+- **Manual (the earlier route):** build locally and push `dist/` to the `gh-pages` branch:
 
 ```bash
 git add -A && git commit -m "Describe the change" && git push    # save the source on GitHub (main)
@@ -31,10 +49,10 @@ All text lives in `src/data/` — no need to touch components.
 | What | File |
 | --- | --- |
 | Name, email, GitHub links, status line | `src/data/profile.ts` |
-| Projects, descriptions, videos | `src/data/projects.ts` |
+| Projects, descriptions, videos, optional project photos | `src/data/projects.ts` |
 | Interests | `src/data/interests.ts` |
 | Cloud/DevOps technologies (map tooltips + terminal text) | `src/data/career.ts` |
-| About Me neural-network nodes | `src/data/about.ts` |
+| About Me neural-network nodes, activities, skills | `src/data/about.ts` |
 | The five orbiting universe objects | `src/data/sections.ts` |
 | Cosmic Probe fragments, required count, secret debrief | `src/data/mission.ts` |
 | Portrait | `src/assets/portrait-*.webp` |
@@ -50,8 +68,7 @@ All text lives in `src/data/` — no need to touch components.
 ├── package.json         npm scripts and dependencies
 ├── package-lock.json    exact dependency versions (written by npm, not edited by hand)
 ├── tsconfig.json        TypeScript settings
-├── vite.config.ts       Vite build settings
-└── .env.artifact        settings for the claude.ai preview build only (see Notes)
+└── vite.config.ts       Vite build settings
 ```
 
 ```
@@ -66,7 +83,8 @@ src/
                         accordion, marquee, YouTube embed, email button + Mail/Gmail/Outlook menu
     universe/           the home page Digital Universe (React wrapper, labels, tour)
     galaxy/             the Project Galaxy on the Projects page
-    about/              neural network, chapter guide, stack layers, cloud scaling demo
+    projects/           project overview cards (title, description, image)
+    about/              neural network, chapter guide, activities timeline, stack layers, cloud scaling demo
     career/             cloud infrastructure map, its terminal window, CI/CD pipeline
     interests/          animated interest glyphs
     home/               portrait
@@ -78,7 +96,7 @@ src/
   lib/                  router, navigation + transitions, smooth scroll, hooks, email links
   data/                 all text content (edit these to change what the site says)
   styles/               design tokens (global.css) and the CSS for layout, UI, pages,
-                        the 3D universe and the game
+                        project cards, the activities timeline, the 3D universe and the game
   assets/               portrait images
 ```
 
@@ -115,7 +133,7 @@ Selecting a technology on the cloud infrastructure map opens a terminal window t
 
 ## Cosmic Probe (the #mission page)
 
-An interactive mini-game, required for the course. A probe launches from the Sun; the player scans the three project planets, collects data fragments (skills, facts, jokes, quotes), avoids bug-asteroids and returns to the Sun to unlock a secret "Mission debrief".
+An interactive mini-game and the gamified version of the About page. A probe launches from the Sun; the player scans the three project planets, collects data fragments (skills, facts, jokes, quotes), avoids bug-asteroids and returns to the Sun to unlock a secret "Mission debrief".
 
 - **Canvas 2D, no game library.** `src/game/engine.ts` runs a fixed-step simulation (120 updates per second, so physics behave the same on a 60 Hz or 120 Hz screen) and draws each frame. Glows are pre-rendered sprites instead of `shadowBlur`, which keeps it fast on phones.
 - **React only for the HUD.** The engine sends events (scan complete, fragment collected, bug hit…) and `src/components/mission/CosmicProbe.tsx` turns them into the glass panels, so React re-renders a few times per mission, not every frame.
@@ -124,7 +142,11 @@ An interactive mini-game, required for the course. A probe launches from the Sun
 - **Accessibility:** keyboard playable, events announced to screen readers, reduced-motion mode removes shake, glitch and camera effects.
 - The page is loaded on demand (`React.lazy`), so it adds nothing to the first load of the rest of the site.
 
+## How it was built
+
+I built this site in SITE 1101 together with an AI coding assistant (Claude): I described what I wanted and gave the content (my background, projects and goals), reviewed every version in the browser, asked for changes and fixes, and published it with Git, GitHub and GitHub Pages. The full AI chat is submitted with the project, and the commit history of `main` shows how the site developed.
+
 ## Notes
 
-- `npm run build:preview` builds the version published as the claude.ai preview. That sandbox blocks third-party iframes, so videos open on YouTube there; the normal build embeds them inline.
 - Fonts (Inter, Inter Tight, JetBrains Mono) are bundled locally via Fontsource — no external requests.
+- Project card images are stills from the project videos on YouTube. To use your own photo instead, put it in `src/assets/`, import it in `src/data/projects.ts` and set the project's `image`.
