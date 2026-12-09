@@ -1,0 +1,152 @@
+/* Project overview cards on the Projects page: title, description and image (components/projects/ProjectCards.tsx) */
+.pcards-wrap {
+  padding: 0 var(--gutter) clamp(48px, 7vw, 96px);
+}
+.pcards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 1.6vw, 22px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pcards > li {
+  display: grid;
+}
+.pcard {
+  --c: var(--blue);
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  border-radius: 22px;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--ink);
+  background: linear-gradient(180deg, rgba(20, 25, 42, 0.92), rgba(10, 13, 23, 0.94));
+  border: 1px solid var(--line-2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 30px 60px -36px rgba(0, 0, 0, 0.9);
+  transition:
+    border-color 0.4s var(--ease),
+    box-shadow 0.5s var(--ease),
+    transform 0.5s var(--ease);
+}
+.pcard:hover,
+.pcard:focus-visible {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--c) 55%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 30px 60px -30px rgba(0, 0, 0, 0.9),
+    0 0 50px -18px color-mix(in srgb, var(--c) 70%, transparent);
+}
+.pcard-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 80% at 30% 20%, color-mix(in srgb, var(--c) 45%, transparent), transparent 70%),
+    linear-gradient(160deg, #141b33, #0a0e1c);
+}
+.pcard-media::after {
+  /* soft fade into the card body, tinted with the project colour */
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 55%, rgba(10, 13, 23, 0.85) 100%);
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.pcard-art {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: color-mix(in srgb, var(--c) 80%, white);
+  opacity: 0.7;
+}
+.pcard-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* "cover" also crops the black bars of YouTube's 4:3 stills */
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.03);
+  transition:
+    opacity 0.6s var(--ease),
+    transform 0.8s var(--ease);
+}
+.pcard-media.is-loaded img {
+  opacity: 1;
+  transform: scale(1);
+}
+.pcard-media.is-loaded .pcard-art {
+  opacity: 0;
+}
+.pcard:hover .pcard-media.is-loaded img {
+  transform: scale(1.04);
+}
+.pcard-body {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 18px 20px 20px;
+}
+.pcard-num {
+  font-size: var(--fs-label);
+  color: color-mix(in srgb, var(--c) 75%, white);
+}
+.pcard-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.08rem, 0.98rem + 0.35vw, 1.28rem);
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.pcard-text {
+  color: var(--ink-2);
+  font-size: 0.93rem;
+  line-height: 1.55;
+}
+.pcard-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+.pcard-tags span {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  color: var(--ink-2);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+}
+.pcard-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 0.9rem;
+  font-weight: 540;
+  color: var(--ink);
+}
+.pcard-go svg {
+  transition: transform 0.4s var(--ease);
+}
+.pcard:hover .pcard-go svg,
+.pcard:focus-visible .pcard-go svg {
+  transform: translateX(4px);
+}
+@media (max-width: 900px) {
+  .pcards {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 560px;
+    margin-inline: auto;
+  }
+}
