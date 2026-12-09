@@ -3,6 +3,7 @@ import { useScrollFx } from '../lib/useScrollFx';
 import { Badge, Crosses, RouteLink } from '../components/ui/primitives';
 import { RevealText } from '../components/ui/RevealText';
 import { ProjectGalaxy } from '../components/galaxy/ProjectGalaxy';
+import { ProjectCards } from '../components/projects/ProjectCards';
 import { profile } from '../data/profile';
 
 export default function Projects() {
@@ -22,6 +23,21 @@ export default function Projects() {
       </section>
       <section className="sec galaxy-sec" aria-label="Project galaxy">
         <ProjectGalaxy />
+        <Crosses />
+      </section>
+      <section className="sec" aria-labelledby="overview-title">
+        <div className="pad-s center stack">
+          <div data-reveal>
+            <Badge icon="layers">Overview</Badge>
+          </div>
+          <RevealText as="h2" id="overview-title" segs={['All three ', { accent: 'projects' }]} />
+          <p className="lead" data-reveal>
+            What each project was, with a still from its video. Open one for the full description, the video and an interactive demo.
+          </p>
+        </div>
+        <div className="pcards-wrap">
+          <ProjectCards />
+        </div>
         <Crosses />
       </section>
       <section className="sec" aria-labelledby="probe-teaser">
