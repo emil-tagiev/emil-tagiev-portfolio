@@ -14,6 +14,11 @@ export interface Project {
   challenge?: string;
   /** YouTube video id. To change a video, paste the new id or full URL here. */
   video: string;
+  /**
+   * Optional photo or screenshot of the project (import it from src/assets).
+   * Without one, the project card shows a still from the project's video.
+   */
+  image?: string;
   /** Marks a video link that still needs replacing. Set to false once updated. */
   videoIsPlaceholder?: boolean;
   /** Accent colour used by the project's 3D object and page. */
@@ -24,6 +29,17 @@ export interface Project {
 export function youTubeId(input: string): string {
   const m = input.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
   return m ? m[1] : input;
+}
+
+/**
+ * Image sources for a project card, best first: the project's own photo if
+ * there is one, then YouTube's stills of its video (the largest size is not
+ * generated for every upload, so smaller ones follow as fallbacks).
+ */
+export function projectImages(p: Project): string[] {
+  const id = youTubeId(p.video);
+  const stills = ['maxresdefault', 'sddefault', 'hqdefault'].map((q) => `https://i.ytimg.com/vi/${id}/${q}.jpg`);
+  return p.image ? [p.image, ...stills] : stills;
 }
 
 export const projects: Project[] = [
