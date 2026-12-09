@@ -9,6 +9,7 @@ import './styles/layout.css';
 import './styles/universe.css';
 import './styles/pages.css';
 import './styles/project-cards.css';
+import './styles/activities.css';
 import './styles/mission.css';
 import App from './App';
 
