@@ -1,4 +1,5 @@
-/* Project overview cards on the Projects page: title, description and image (components/projects/ProjectCards.tsx) */
+/* Project overview cards on the Projects page: title, description, image and
+   video preview (components/projects/ProjectCards.tsx, VideoPreview.tsx) */
 .pcards-wrap {
   padding: 0 var(--gutter) clamp(48px, 7vw, 96px);
 }
@@ -33,7 +34,7 @@
     transform 0.5s var(--ease);
 }
 .pcard:hover,
-.pcard:focus-visible {
+.pcard:has(.pcard-link:focus-visible) {
   transform: translateY(-4px);
   border-color: color-mix(in srgb, var(--c) 55%, transparent);
   box-shadow:
@@ -41,6 +42,24 @@
     0 30px 60px -30px rgba(0, 0, 0, 0.9),
     0 0 50px -18px color-mix(in srgb, var(--c) 70%, transparent);
 }
+/* the title link stretches over the whole card */
+.pcard-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+}
+/* keyboard focus: the ring goes around the whole card instead of the title */
+.pcard-link:focus-visible {
+  outline: none;
+}
+.pcard:has(.pcard-link:focus-visible) {
+  outline: 2px solid color-mix(in srgb, var(--c) 80%, white);
+  outline-offset: 3px;
+}
+
+/* ───────── picture: artwork → photo → video preview ───────── */
 .pcard-media {
   position: relative;
   display: block;
@@ -51,44 +70,128 @@
     linear-gradient(160deg, #141b33, #0a0e1c);
 }
 .pcard-media::after {
-  /* soft fade into the card body, tinted with the project colour */
+  /* soft fade from the artwork into the card body */
   content: '';
   position: absolute;
   inset: 0;
+  z-index: 1;
   pointer-events: none;
   background: linear-gradient(180deg, transparent 55%, rgba(10, 13, 23, 0.85) 100%);
   box-shadow: inset 0 -1px 0 var(--line);
 }
-.pcard-media img {
+/* the photo and the video share one frame: full width, or a tall 9:16 frame for upright videos */
+.pcard-shot {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+}
+.pcard-media.is-portrait .pcard-shot {
+  inset: 0 auto;
+  left: 50%;
+  height: 100%;
+  aspect-ratio: 9 / 16;
+  translate: -50% 0;
+  box-shadow:
+    0 0 0 1px var(--line-2),
+    0 20px 50px -10px rgba(0, 0, 0, 0.85);
+}
+.pcard-shot img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  /* "cover" also crops the black bars of YouTube's 4:3 stills */
+  /* "cover" crops the black bars of YouTube's 4:3 stills (and, in the tall frame, the side bars of upright videos) */
   object-fit: cover;
-  opacity: 0;
   /* darkened and slightly desaturated, so a real photo sits in the dark design */
   filter: brightness(0.74) saturate(0.82) contrast(1.06);
   transform: scale(1.06);
-  transition:
-    opacity 0.6s var(--ease),
-    transform 0.9s var(--ease);
+  transition: transform 0.9s var(--ease);
 }
-/* hover or keyboard focus: the animation gives way to the real photo */
-.pcard:hover .pcard-media.is-loaded img,
-.pcard:focus-visible .pcard-media.is-loaded img {
+/* hover, keyboard focus, or (touch) the card in view */
+.pcard-media.is-engaged .pcard-shot {
   opacity: 1;
+}
+.pcard-media.is-engaged .pcard-shot img {
   transform: scale(1.02);
 }
-.pcard:hover .pcard-media.is-loaded .part,
-.pcard:focus-visible .pcard-media.is-loaded .part {
+.pcard-media.is-engaged .part {
   opacity: 0;
 }
+/* an upright video keeps the artwork visible, dimmed, on both sides */
+.pcard-media.is-engaged.is-portrait .part {
+  opacity: 0.35;
+}
+
+/* the muted video preview */
+.vprev {
+  position: absolute;
+  inset: 0;
+}
+.vprev iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  /* the card, not the player, takes the cursor, so YouTube keeps its overlays hidden */
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 0.6s var(--ease);
+}
+.vprev.is-playing iframe {
+  opacity: 1;
+}
+.vprev-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 560;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  background: rgba(10, 13, 23, 0.62);
+  border: 1px solid var(--line-2);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
+}
+.vprev.is-playing .vprev-badge {
+  opacity: 1;
+}
+.vprev-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 8px var(--c);
+}
+.vprev-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--c);
+  box-shadow: 0 0 10px var(--c);
+  transform-origin: 0 50%;
+  transition: transform 0.3s linear;
+}
+
 .pcard-hint {
   position: absolute;
   right: 12px;
   bottom: 12px;
-  z-index: 2;
+  z-index: 3;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -102,18 +205,19 @@
   -webkit-backdrop-filter: blur(8px);
   transition: opacity 0.4s var(--ease);
 }
-.pcard:hover .pcard-hint,
-.pcard:focus-visible .pcard-hint {
+.pcard-media.is-engaged .pcard-hint {
   opacity: 0;
 }
-/* phones and tablets cannot hover: show the photo as a small inset instead */
+
+/* phones and tablets: until the card is in view, the photo is a small inset */
 @media (hover: none) {
   .pcard-hint {
     display: none;
   }
-  .pcard-media.is-loaded img {
-    z-index: 1;
+  .pcard-media.is-loaded:not(.is-engaged) .pcard-shot {
     inset: auto 10px 10px auto;
+    left: auto;
+    translate: none;
     width: 30%;
     height: auto;
     aspect-ratio: 16 / 9;
@@ -121,9 +225,10 @@
     border: 1px solid var(--line-3);
     box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.8);
     opacity: 1;
-    transform: none;
   }
 }
+
+/* ───────── text ───────── */
 .pcard-body {
   display: grid;
   align-content: start;
@@ -174,7 +279,7 @@
   transition: transform 0.4s var(--ease);
 }
 .pcard:hover .pcard-go svg,
-.pcard:focus-visible .pcard-go svg {
+.pcard:has(.pcard-link:focus-visible) .pcard-go svg {
   transform: translateX(4px);
 }
 @media (max-width: 900px) {

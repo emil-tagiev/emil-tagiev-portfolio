@@ -21,6 +21,10 @@ export interface Project {
   image?: string;
   /** Marks a video link that still needs replacing. Set to false once updated. */
   videoIsPlaceholder?: boolean;
+  /** The video was filmed upright (9:16), so its card preview is shown as a tall frame. */
+  verticalVideo?: boolean;
+  /** Second of the video where the card's hover preview starts (default 0). */
+  previewStart?: number;
   /** Accent colour used by the project's 3D object and page. */
   color: string;
 }
@@ -62,6 +66,7 @@ export const projects: Project[] = [
       { value: '1', label: 'step-by-step video demonstration' },
     ],
     video: 'https://youtu.be/XF2Tkgxbxrs',
+    verticalVideo: true,
     color: '#5aa9ff',
   },
   {
