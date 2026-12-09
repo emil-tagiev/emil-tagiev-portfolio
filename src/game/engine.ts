@@ -1485,7 +1485,8 @@ export class ProbeMission {
   private drawRadar() {
     const g = this.radarCtx!;
     const S = this.radarSize;
-    if (!S) return;
+    // The radar can be hidden for a moment (page transition, small screens): nothing to draw
+    if (S < 12) return;
     const s = this.state;
     const R = S / 2 - 3;
     const k = R / (WORLD.boundR + 40);

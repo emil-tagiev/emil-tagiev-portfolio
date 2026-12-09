@@ -13,12 +13,16 @@ npm run preview    # serve the production build locally
 
 Requires Node.js 18 or newer.
 
-## Deploy
+## Publish
 
-`npm run build` produces a static `dist/` folder. All paths are relative and navigation uses hash routes (`#about`, `#projects`…), so it works on any static host without extra configuration:
+The live site is **https://emil-tagiev.github.io**, served by GitHub Pages from the `gh-pages` branch.
 
-- **Netlify / Vercel**: import the repo; build command `npm run build`, output folder `dist`.
-- **GitHub Pages**: push `dist/` to a `gh-pages` branch (or use the official Pages action).
+`npm run build` produces a static `dist/` folder. All paths are relative and navigation uses hash routes (`#about`, `#projects`…), so it works on any static host without extra configuration. To publish a new version, run from the project folder:
+
+```bash
+git add -A && git commit -m "Describe the change" && git push    # save the source on GitHub (main)
+npm run build && (cd dist && touch .nojekyll && git init -b gh-pages && git add -A && git commit -m "Publish site" && git push -f https://github.com/emil-tagiev/emil-tagiev.github.io.git gh-pages)
+```
 
 ## Editing content
 
@@ -26,10 +30,10 @@ All text lives in `src/data/` — no need to touch components.
 
 | What | File |
 | --- | --- |
-| Name, emails, status line | `src/data/profile.ts` |
+| Name, email, GitHub links, status line | `src/data/profile.ts` |
 | Projects, descriptions, videos | `src/data/projects.ts` |
 | Interests | `src/data/interests.ts` |
-| Cloud/DevOps technologies | `src/data/career.ts` |
+| Cloud/DevOps technologies (map tooltips + terminal text) | `src/data/career.ts` |
 | About Me neural-network nodes | `src/data/about.ts` |
 | The five orbiting universe objects | `src/data/sections.ts` |
 | Cosmic Probe fragments, required count, secret debrief | `src/data/mission.ts` |
@@ -38,24 +42,44 @@ All text lives in `src/data/` — no need to touch components.
 ## Structure
 
 ```
+.
+├── .github/workflows/   GitHub Actions workflow (builds and deploys on every push to main)
+├── public/              files copied into the build as they are (favicon)
+├── src/                 all source code — see below
+├── index.html           the single HTML page Vite starts from
+├── package.json         npm scripts and dependencies
+├── package-lock.json    exact dependency versions (written by npm, not edited by hand)
+├── tsconfig.json        TypeScript settings
+├── vite.config.ts       Vite build settings
+└── .env.artifact        settings for the claude.ai preview build only (see Notes)
+```
+
+```
 src/
+  main.tsx              entry point: loads fonts and styles, mounts <App />
   App.tsx               page shell, page transitions
-  pages/                Home, About, Projects, ProjectDetail, Interests, Career, Mission, Contact
+  pages/                one file per page: Home, About, Projects, ProjectDetail,
+                        Interests, Career, Mission, Contact
   components/
-    universe/           the Digital Universe (React wrapper + labels + tour)
-    galaxy/             the Project Galaxy
-    mission/            Cosmic Probe game HUD + the classified debrief
+    layout/             navbar, footer (with the GitHub link), contact call-to-action, logo
+    ui/                 shared building blocks: buttons, badges, window frame, reveal text,
+                        accordion, marquee, YouTube embed, email button + Mail/Gmail/Outlook menu
+    universe/           the home page Digital Universe (React wrapper, labels, tour)
+    galaxy/             the Project Galaxy on the Projects page
     about/              neural network, chapter guide, stack layers, cloud scaling demo
-    career/             cloud infrastructure map, CI/CD pipeline
+    career/             cloud infrastructure map, its terminal window, CI/CD pipeline
+    interests/          animated interest glyphs
+    home/               portrait
     demos/              logic-gate simulator, terminal, line-follower simulation, classroom
+    mission/            Cosmic Probe game HUD + the classified debrief
     fx/                 background atmosphere, dither band, starburst, warp transition
-    layout/             navbar, footer, call-to-action
-    ui/                 buttons, badges, reveal text, accordion, marquee, YouTube embed
   three/                Three.js scenes (loaded on demand)
-  game/                 Cosmic Probe engine (Canvas 2D), world layout, saved progress
-  lib/                  router, navigation + transitions, smooth scroll, hooks
-  data/                 all content
-  styles/               design tokens and CSS
+  game/                 Cosmic Probe engine (Canvas 2D), world layout, sprites, saved progress
+  lib/                  router, navigation + transitions, smooth scroll, hooks, email links
+  data/                 all text content (edit these to change what the site says)
+  styles/               design tokens (global.css) and the CSS for layout, UI, pages,
+                        the 3D universe and the game
+  assets/               portrait images
 ```
 
 ## Technologies, and why they are here
@@ -75,6 +99,15 @@ src/
 - **Keyboard:** every 3D object has a real button label — Tab to preview, Enter to travel. Focus moves to the new page after navigation.
 - **Reduced motion:** smooth scrolling, reveals and camera flights are disabled; scenes slow to a near-standstill.
 - **No WebGL:** a CSS version of the universe with the same five destinations is shown.
+
+## Contact and source code
+
+- **Email button.** A plain `mailto:` link does nothing on a computer without a mail app set up, so every email button and address on the site opens a small menu: **Mail** (the default mail app), **Gmail** or **Outlook** (both open a new message in the browser with the address and subject filled in). Links are built in `src/lib/mail.ts`; the menu is `src/components/ui/MailMenu.tsx`. It works with the keyboard (Enter/↓ to open, arrow keys, Esc) and is rendered outside the page sections so it is never cut off.
+- **GitHub.** The link at the very bottom of every page opens this repository. The URLs live in `src/data/profile.ts`.
+
+## Cloud terminal (the #career page)
+
+Selecting a technology on the cloud infrastructure map opens a terminal window that "runs" `cloud-info <name>` and prints **what it is**, **what it is used for** and **why I want to learn it**. The window is tethered to its node by the same animated dashed connector as the project windows on the home page. Every line is laid out first and revealed as it types, so the window never changes size; screen readers get the whole text at once; with reduced motion it appears instantly. Text comes from `src/data/career.ts`; the component is `src/components/career/CloudTerminal.tsx`.
 
 ## Cosmic Probe (the #mission page)
 

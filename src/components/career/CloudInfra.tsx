@@ -1,20 +1,35 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { cloudTech } from '../../data/career';
 import { isTouchDevice, prefersReducedMotion } from '../../lib/hooks';
 import { Icon } from '../ui/Icon';
+import { CloudTerminal } from './CloudTerminal';
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), Math.max(lo, hi));
+
+/** Stage widths below this show the terminal over the map instead of beside the node. */
+const WIDE_MIN = 760;
+/** Keep the window below the map's title line (the HUD drawn over the stage's top edge). */
+const HUD_CLEAR = 56;
 
 /**
  * Career Goals as an infrastructure map. A glowing cloud sits at the centre;
  * eight technologies float around it at different depths, linked by
  * connections that carry flowing data. Hover shows what each one is; a
- * click opens why it interests Emil. Depth layers drift with the cursor.
+ * click opens a terminal window — what it is, what it is used for and why
+ * Emil wants to learn it — tethered to the node by an animated connector.
+ * Depth layers drift with the cursor.
  */
 export function CloudInfra() {
   const stageRef = useRef<HTMLDivElement>(null);
+  const nodeRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const frozen = useRef(false);
+  const settle = useRef<() => void>(() => {});
   const [hover, setHover] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [size, setSize] = useState({ w: 1000, h: 640 });
+  const [winH, setWinH] = useState(440);
+  const reduced = prefersReducedMotion();
 
   useEffect(() => {
     const el = stageRef.current;
@@ -34,6 +49,7 @@ export function CloudInfra() {
     let x = 0;
     let y = 0;
     const move = (e: PointerEvent) => {
+      if (frozen.current) return;
       const r = el.getBoundingClientRect();
       tx = (e.clientX - r.left) / r.width - 0.5;
       ty = (e.clientY - r.top) / r.height - 0.5;
@@ -44,6 +60,7 @@ export function CloudInfra() {
       ty = 0;
       if (!raf) raf = requestAnimationFrame(tick);
     };
+    settle.current = leave;
     const tick = () => {
       x += (tx - x) * 0.08;
       y += (ty - y) * 0.08;
@@ -57,8 +74,34 @@ export function CloudInfra() {
       el.removeEventListener('pointermove', move);
       el.removeEventListener('pointerleave', leave);
       cancelAnimationFrame(raf);
+      settle.current = () => {};
     };
   }, []);
+
+  // While a terminal is open the map holds still (parallax eases back to rest),
+  // so the connector stays attached to its node.
+  useEffect(() => {
+    frozen.current = open !== null;
+    if (open) settle.current();
+  }, [open]);
+
+  const openRef = useRef(open);
+  openRef.current = open;
+  const close = useCallback((refocus: boolean) => {
+    const id = openRef.current;
+    setOpen(null);
+    if (refocus && id) nodeRefs.current[id]?.focus({ preventScroll: true });
+  }, []);
+
+  // Esc closes the terminal and returns focus to its node.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close(true);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, close]);
 
   // Node positions on an ellipse around the cloud
   const nodes = useMemo(() => {
@@ -74,10 +117,50 @@ export function CloudInfra() {
   const cx = size.w / 2;
   const cy = size.h / 2;
   const sel = cloudTech.find((t) => t.id === open);
+  const selNode = nodes.find((n) => n.id === open);
+
+  // Where the terminal goes, and the connector between it and the node
+  const term = useMemo(() => {
+    if (!selNode) return null;
+    const x = (selNode.px / 100) * size.w;
+    const y = (selNode.py / 100) * size.h;
+    const maxH = size.h - 24;
+    const h = Math.min(winH, maxH);
+
+    if (size.w >= WIDE_MIN) {
+      // Beside the node, on the side that faces the centre of the map
+      const dir = x < size.w / 2 ? 1 : -1;
+      const w = Math.min(460, size.w - 32);
+      const left = clamp(dir > 0 ? x + 104 : x - 104 - w, 16, size.w - w - 16);
+      const top = clamp(y - h / 2, HUD_CLEAR, size.h - h - 12);
+      const sx = x + dir * 34;
+      const ex = dir > 0 ? left : left + w;
+      const ey = clamp(y, top + 32, top + h - 32);
+      const k = Math.max(28, Math.abs(ex - sx) * 0.5);
+      const link = (ex - sx) * dir > 24 ? { d: `M${sx},${y} C${sx + dir * k},${y} ${ex - dir * k},${ey} ${ex},${ey}`, sx, sy: y, ex, ey } : null;
+      return { style: { left, top, width: w, maxHeight: maxH }, from: { x: -dir * 18, y: 0 }, link };
+    }
+
+    // Narrow screens: full width, on the half of the map away from the node
+    const w = size.w - 24;
+    const nodeTop = y < size.h / 2;
+    const top = nodeTop ? size.h - h - 12 : 12;
+    const ex = clamp(x, 36, size.w - 36);
+    const sy = nodeTop ? y + 56 : y - 34;
+    const ey = nodeTop ? top : top + h;
+    const room = nodeTop ? ey - sy : sy - ey;
+    const k = room * 0.5;
+    const link = room > 28 ? { d: `M${x},${sy} C${x},${sy + (nodeTop ? k : -k)} ${ex},${ey + (nodeTop ? -k : k)} ${ex},${ey}`, sx: x, sy, ex, ey } : null;
+    return { style: { left: 12, top, width: w, maxHeight: maxH }, from: { x: 0, y: nodeTop ? 16 : -16 }, link };
+  }, [selNode, size.w, size.h, winH]);
 
   return (
     <div className="infra">
-      <div ref={stageRef} className="infra-stage" onClick={(e) => e.target === e.currentTarget && setOpen(null)}>
+      <div
+        ref={stageRef}
+        className={`infra-stage${open ? ' has-open' : ''}`}
+        onClick={(e) => e.target === e.currentTarget && close(false)}
+      >
         <svg className="infra-svg" width={size.w} height={size.h} aria-hidden="true">
           <defs>
             <linearGradient id="infra-link" x1="0" x2="1">
@@ -144,6 +227,9 @@ export function CloudInfra() {
           return (
             <button
               key={n.id}
+              ref={(el) => {
+                nodeRefs.current[n.id] = el;
+              }}
               type="button"
               className={`infra-node${on ? ' on' : ''}${open === n.id ? ' is-open' : ''}`}
               style={{ left: `${n.px}%`, top: `${n.py}%`, '--z': n.z, '--i': i } as CSSProperties}
@@ -153,7 +239,8 @@ export function CloudInfra() {
               onBlur={() => setHover(null)}
               onClick={() => setOpen(open === n.id ? null : n.id)}
               aria-expanded={open === n.id}
-              aria-controls="infra-panel"
+              aria-controls={open === n.id ? 'infra-terminal' : undefined}
+              aria-label={`${n.name}: open in the terminal`}
             >
               <span className="infra-orb" aria-hidden="true">
                 <Icon name={n.group === 'Cloud platform' ? 'cloud' : n.group === 'Containers' ? 'box' : n.id === 'cicd' ? 'infinity' : 'code'} size={18} />
@@ -165,36 +252,60 @@ export function CloudInfra() {
             </button>
           );
         })}
+
+        {/* Animated connector between the selected node and its terminal */}
+        <svg className="infra-chain" width={size.w} height={size.h} aria-hidden="true">
+          <AnimatePresence>
+            {term?.link && (
+              <motion.g
+                key={`${open}-${Math.round(term.link.ex)}`}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, transition: { duration: 0.15 } }}
+                transition={{ duration: 0.35, delay: reduced ? 0 : 0.18 }}
+              >
+                <path d={term.link.d} className="infra-chain-glow" />
+                <path d={term.link.d} className="infra-chain-path" />
+                {!reduced && (
+                  <circle r="2.6" className="infra-chain-packet">
+                    <animateMotion dur="1.8s" repeatCount="indefinite" path={term.link.d} />
+                  </circle>
+                )}
+                <circle cx={term.link.sx} cy={term.link.sy} r="3.5" className="infra-chain-dot" />
+                <circle cx={term.link.ex} cy={term.link.ey} r="4" className="infra-chain-socket" />
+              </motion.g>
+            )}
+          </AnimatePresence>
+        </svg>
+
+        <AnimatePresence mode="wait">
+          {sel && term && (
+            <CloudTerminal
+              key={sel.id}
+              tech={sel}
+              style={term.style}
+              from={term.from}
+              onHeight={setWinH}
+              onClose={() => close(true)}
+            />
+          )}
+        </AnimatePresence>
       </div>
 
       <div id="infra-panel" className="infra-panel" aria-live="polite">
-        <AnimatePresence mode="wait">
-          {sel ? (
-            <motion.div
-              key={sel.id}
-              className="infra-card"
-              initial={{ opacity: 0, y: 16, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -10, scale: 0.98 }}
-              transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <div className="infra-card-head">
-                <span className="infra-card-group">{sel.group}</span>
-                <button type="button" className="icon-btn" onClick={() => setOpen(null)} aria-label="Close">
-                  <Icon name="close" size={16} />
-                </button>
-              </div>
-              <h3>{sel.name}</h3>
-              <p className="muted">{sel.what}</p>
-              <p className="infra-why">
-                <b>Why it interests me.</b> {sel.why}
-              </p>
-            </motion.div>
-          ) : (
-            <motion.p key="hint" className="infra-hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <Icon name="target" size={16} /> Select a technology to see why it interests me. These are things I’m learning, not skills I claim.
-            </motion.p>
-          )}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.p
+            key={sel ? 'open' : 'hint'}
+            className="infra-hint"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <Icon name={sel ? 'terminal' : 'target'} size={16} />
+            {sel
+              ? `${sel.name} is open in the terminal. Close it with × or Esc to return to the map.`
+              : 'Select a technology to open it in a terminal. These are things I’m learning, not skills I claim.'}
+          </motion.p>
         </AnimatePresence>
       </div>
     </div>

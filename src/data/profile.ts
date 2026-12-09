@@ -12,6 +12,12 @@ export const profile = {
   course: 'SITE 1101',
   /** University address — the primary contact. */
   email: 'etagiev28257@ada.edu.az',
+  /** GitHub account, and the repository that holds this website's source code. */
+  github: {
+    user: 'emil-tagiev',
+    profile: 'https://github.com/emil-tagiev',
+    repo: 'https://github.com/emil-tagiev/emil-tagiev.github.io',
+  },
   status: 'Currently exploring Cloud Engineering & DevOps',
   ambition: 'To become a Cloud Engineer and develop expertise in DevOps Engineering.',
   intro: [
@@ -20,6 +26,3 @@ export const profile = {
     'Exploring the intersection of technology, artificial intelligence, and cloud infrastructure.',
   ],
 } as const;
-
-export const mailto = (address: string = profile.email, subject = 'Hello Emil') =>
-  `mailto:${address}?subject=${encodeURIComponent(subject)}`;

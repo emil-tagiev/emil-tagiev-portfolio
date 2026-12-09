@@ -2353,7 +2353,8 @@ input[type='range']::-moz-range-thumb {
   transition:
     transform 0.45s var(--ease),
     box-shadow 0.45s var(--ease),
-    border-color 0.45s var(--ease);
+    border-color 0.45s var(--ease),
+    opacity 0.45s var(--ease);
 }
 .infra-name {
   padding: 4px 11px;
@@ -2365,7 +2366,8 @@ input[type='range']::-moz-range-thumb {
   border: 1px solid var(--line-2);
   transition:
     border-color 0.3s var(--ease),
-    color 0.3s var(--ease);
+    color 0.3s var(--ease),
+    opacity 0.45s var(--ease);
 }
 .infra-tip {
   position: absolute;
@@ -2420,41 +2422,181 @@ input[type='range']::-moz-range-thumb {
   display: grid;
   justify-items: center;
 }
-.infra-card {
-  width: min(100%, 640px);
-  display: grid;
-  gap: 10px;
-  padding: 22px 24px;
-  border-radius: 20px;
-  background: linear-gradient(180deg, rgba(24, 32, 56, 0.75), rgba(12, 15, 28, 0.82));
-  border: 1px solid rgba(150, 190, 255, 0.22);
+/* Map dims around the open technology */
+.infra-stage.has-open .infra-node:not(.is-open):not(.on) .infra-orb,
+.infra-stage.has-open .infra-node:not(.is-open):not(.on) .infra-name {
+  opacity: 0.38;
+}
+.infra-stage.has-open .infra-link:not(.on) {
+  opacity: 0.3;
+}
+.infra-stage.has-open .infra-cloud > * {
+  opacity: 0.5;
+}
+.infra-link {
+  transition: opacity 0.5s var(--ease);
+}
+.infra-cloud > * {
+  transition: opacity 0.5s var(--ease);
+}
+
+/* Connector between the open node and its terminal — same dashed, moving
+   link as the project windows on the home page (.flow-link) */
+.infra-chain {
+  position: absolute;
+  inset: 0;
+  z-index: 55;
+  overflow: visible;
+  pointer-events: none;
+}
+.infra-chain-glow {
+  fill: none;
+  stroke: rgba(70, 150, 255, 0.28);
+  stroke-width: 7;
+  stroke-linecap: round;
+  filter: blur(4px);
+}
+.infra-chain-path {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 4;
+  animation: dash 1.2s linear infinite;
+}
+.infra-chain-dot {
+  fill: var(--cyan);
+  filter: drop-shadow(0 0 6px var(--cyan));
+}
+.infra-chain-socket {
+  fill: #0a1022;
+  stroke: var(--cyan);
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 5px rgba(60, 198, 255, 0.8));
+}
+.infra-chain-packet {
+  fill: #fff;
+  filter: drop-shadow(0 0 5px #6fc8ff);
+}
+
+/* Terminal window */
+.infra-term {
+  position: absolute;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  outline: none;
+}
+.infra-term .term-window {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  max-height: 100%;
+  background: linear-gradient(180deg, rgba(17, 21, 37, 0.95), rgba(8, 10, 19, 0.97));
+  border-color: rgba(120, 180, 255, 0.28);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 30px 60px -30px rgba(0, 0, 0, 0.9);
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 0 0 1px rgba(0, 0, 0, 0.45),
+    0 40px 80px -30px rgba(0, 0, 0, 0.95),
+    0 0 70px -24px rgba(60, 150, 255, 0.55);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 }
-.infra-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.infra-term .window-bar {
+  flex: none;
+  padding: 10px 10px 10px 14px;
 }
-.infra-card-group {
-  font-size: var(--fs-label);
+.infra-term .window-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+}
+.term-close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--ink-2);
+  border: 1px solid var(--line-2);
+  background: rgba(255, 255, 255, 0.04);
+  transition:
+    background 0.25s var(--ease),
+    color 0.25s var(--ease),
+    transform 0.3s var(--ease);
+}
+.term-close:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.1);
+  transform: scale(1.06);
+}
+.infra-term .window-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 18px 16px;
+  font-size: 0.8rem;
+  line-height: 1.62;
+}
+.term-screen {
+  cursor: default;
+}
+.term-row {
+  display: flex;
+  gap: 9px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.term-row.is-pending {
+  visibility: hidden;
+}
+.term-row.k-cmd {
+  color: var(--ink);
+}
+.term-ps {
+  flex: none;
   color: var(--cyan);
 }
-.infra-card .icon-btn {
-  width: 36px;
-  height: 36px;
+.term-row.k-dim {
+  color: var(--ink-3);
+  font-size: 0.74rem;
 }
-.infra-why {
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-  line-height: 1.6;
+.term-row.k-gap {
+  height: 0.55em;
 }
-.infra-why b {
-  font-weight: 600;
-  color: #9fdcff;
+.term-row.k-head {
+  margin-bottom: 2px;
+  color: #8fd8ff;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.term-row.k-head::before {
+  content: '';
+  flex: none;
+  width: 3px;
+  margin: 0.25em 0;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--cyan), var(--violet));
+}
+.term-row.k-text {
+  color: var(--ink);
+}
+.term-row.k-item {
+  color: var(--ink-2);
+}
+.term-bullet {
+  flex: none;
+  color: var(--violet);
+}
+.term-ghost {
+  visibility: hidden;
+}
+.infra-term .term-caret {
+  margin-left: 0;
+  width: 7px;
 }
 .infra-hint svg {
   display: inline-block;
@@ -2485,6 +2627,11 @@ input[type='range']::-moz-range-thumb {
   }
   .infra-hint {
     display: block;
+  }
+  .infra-term .window-body {
+    padding: 12px 14px 14px;
+    font-size: 0.76rem;
+    line-height: 1.55;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2654,7 +2801,8 @@ input[type='range']::-moz-range-thumb {
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
-a.ccard-v:hover {
+.ccard-v.mail-link:hover,
+.ccard-v.mail-link.is-open {
   color: #9fd2ff;
 }
 .ccard .email-action {

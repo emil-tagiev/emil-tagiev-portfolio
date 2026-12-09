@@ -4,6 +4,7 @@ import { useScrollFx } from '../lib/useScrollFx';
 import { Badge, Crosses, RouteLink } from '../components/ui/primitives';
 import { RevealText } from '../components/ui/RevealText';
 import { EmailAction } from '../components/ui/EmailAction';
+import { MailLink } from '../components/ui/MailLink';
 import { Icon } from '../components/ui/Icon';
 
 export default function Contact() {
@@ -31,9 +32,7 @@ export default function Contact() {
           <span className="ccard-k">
             <Icon name="graduation" size={16} /> University email
           </span>
-          <a href={`mailto:${profile.email}`} className="ccard-v">
-            {profile.email}
-          </a>
+          <MailLink className="ccard-v" />
           <EmailAction address={profile.email} size="m" />
         </div>
         <div className="ccard" data-reveal>

@@ -7,6 +7,8 @@ import { LogoMark } from './Logo';
 import { Badge, Crosses } from '../ui/primitives';
 import { RevealText } from '../ui/RevealText';
 import { EmailAction } from '../ui/EmailAction';
+import { MailLink } from '../ui/MailLink';
+import { Icon } from '../ui/Icon';
 
 /** The teal-glow call-to-action band from the reference video. */
 export function ContactCTA() {
@@ -103,7 +105,7 @@ export function Footer() {
           <h4>Contact</h4>
           <ul role="list">
             <li>
-              <a href={`mailto:${profile.email}`}>{profile.email}</a>
+              <MailLink />
             </li>
           </ul>
         </div>
@@ -112,9 +114,27 @@ export function Footer() {
         <span>
           © {year} {profile.name}
         </span>
-        <span>
-          {profile.course} project, {profile.university}
-        </span>
+        <div className="footer-bottom-end">
+          <span>
+            {profile.course} project, {profile.university}
+          </span>
+          <a
+            className="gh-link"
+            href={profile.github.repo}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`GitHub, ${profile.github.user}: source code of this website (opens in a new tab)`}
+          >
+            <span className="gh-ic" aria-hidden="true">
+              <Icon name="branch" size={15} />
+            </span>
+            <span className="gh-txt">
+              <b>GitHub</b>
+              <small>@{profile.github.user}</small>
+            </span>
+            <Icon name="arrowUpRight" size={15} className="gh-go" />
+          </a>
+        </div>
       </div>
     </footer>
   );

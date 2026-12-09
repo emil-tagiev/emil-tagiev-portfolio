@@ -34,7 +34,7 @@ export default function Career() {
               <span className="u-hud-title">
                 <Icon name="cloud" size={16} /> Cloud infrastructure map
               </span>
-              <span className="u-hud-hint">Hover a component to see what it is. Select it to see why it interests me.</span>
+              <span className="u-hud-hint">Hover a component to see what it is. Select it to open it in a terminal.</span>
             </div>
             <CloudInfra />
           </div>

@@ -1,18 +1,19 @@
-import { useState } from 'react';
+import { useState, type MutableRefObject } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Icon } from './Icon';
-import { mailto, profile } from '../../data/profile';
+import { MailMenu } from './MailMenu';
+import { profile } from '../../data/profile';
 import { useMagnetic } from '../../lib/hooks';
 
 /**
  * Animated email call-to-action. Hovering opens the envelope and slides a
- * letter out; the label rolls over to the address. Clicking opens the
- * visitor's default mail app (mailto:). A copy button sits beside it, since
- * some browsers have no mail app configured.
+ * letter out; the label rolls over to the address. Clicking opens a small
+ * menu — Mail app, Gmail or Outlook — because a bare mailto: link does
+ * nothing on computers without a mail app set up. A copy button sits beside it.
  */
 export function EmailAction({ address = profile.email, size = 'l' }: { address?: string; size?: 'm' | 'l' }) {
   const [copied, setCopied] = useState(false);
-  const ref = useMagnetic<HTMLAnchorElement>(0.22);
+  const magnetic = useMagnetic<HTMLButtonElement>(0.22);
 
   const copy = async () => {
     try {
@@ -39,22 +40,35 @@ export function EmailAction({ address = profile.email, size = 'l' }: { address?:
 
   return (
     <div className={`email-action email-${size}`}>
-      <a ref={ref} className="email-btn" href={mailto(address)} aria-label={`Email ${profile.name} at ${address}`}>
-        <span className="env" aria-hidden="true">
-          <svg viewBox="0 0 40 30" width="34" height="26">
-            <rect className="env-letter" x="8" y="6" width="24" height="18" rx="2" />
-            <path className="env-lines" d="M12 12h16M12 16h11" />
-            <path className="env-back" d="M3 6h34v21H3z" />
-            <path className="env-front" d="M3 27 17.5 15.5M37 27 22.5 15.5" />
-            <path className="env-flap" d="M3 6l17 13L37 6" />
-          </svg>
-        </span>
-        <span className="email-roll">
-          <span className="email-roll-a">Email me</span>
-          <span className="email-roll-b">{address}</span>
-        </span>
-        <Icon name="arrowUpRight" size={18} className="email-arrow" />
-      </a>
+      <MailMenu address={address}>
+        {({ ref, ...trigger }, open) => (
+          <button
+            type="button"
+            {...trigger}
+            ref={(el) => {
+              ref(el);
+              (magnetic as MutableRefObject<HTMLButtonElement | null>).current = el;
+            }}
+            className={`email-btn${open ? ' is-open' : ''}`}
+            aria-label={`Email ${profile.name} at ${address}: choose Mail, Gmail or Outlook`}
+          >
+            <span className="env" aria-hidden="true">
+              <svg viewBox="0 0 40 30" width="34" height="26">
+                <rect className="env-letter" x="8" y="6" width="24" height="18" rx="2" />
+                <path className="env-lines" d="M12 12h16M12 16h11" />
+                <path className="env-back" d="M3 6h34v21H3z" />
+                <path className="env-front" d="M3 27 17.5 15.5M37 27 22.5 15.5" />
+                <path className="env-flap" d="M3 6l17 13L37 6" />
+              </svg>
+            </span>
+            <span className="email-roll">
+              <span className="email-roll-a">Email me</span>
+              <span className="email-roll-b">{address}</span>
+            </span>
+            <Icon name="chevronDown" size={18} className="email-arrow" />
+          </button>
+        )}
+      </MailMenu>
       <button type="button" className="copy-btn" onClick={copy} aria-label={`Copy ${address}`}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.span

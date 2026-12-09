@@ -92,14 +92,32 @@ export function ExternalButton({
 }
 
 /** macOS-style window chrome for terminal / code mock-ups. */
-export function WindowFrame({ title, children, className = '' }: { title?: string; children: ReactNode; className?: string }) {
+export function WindowFrame({
+  title,
+  titleId,
+  actions,
+  children,
+  className = '',
+}: {
+  title?: string;
+  titleId?: string;
+  /** Buttons shown at the right end of the title bar (e.g. Close). */
+  actions?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
     <div className={`window ${className}`}>
       <div className="window-bar">
         <span className="dot r" />
         <span className="dot y" />
         <span className="dot g" />
-        {title && <span className="window-title">{title}</span>}
+        {title && (
+          <span className="window-title" id={titleId}>
+            {title}
+          </span>
+        )}
+        {actions && <span className="window-actions">{actions}</span>}
       </div>
       <div className="window-body">{children}</div>
     </div>
