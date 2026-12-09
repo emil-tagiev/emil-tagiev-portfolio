@@ -72,7 +72,7 @@ export default function About() {
         <div className="hero-glow soft" aria-hidden="true" />
         <div className="pad center stack">
           <Badge icon="graduation">About me</Badge>
-          <RevealText as="h1" id="about-title" immediate segs={['Curious about what', { br: true }, 'happens ', { accent: 'behind the screen' }]} />
+          <RevealText as="h1" id="about-title" immediate segs={['Not here to follow the future, ', { br: true }, 'here to ', { accent: 'shape it.' }]} />
           <p className="lead" data-reveal>
             I’m {profile.name}, an {profile.major} student at {profile.university}. I’m interested in computers, modern technologies, artificial intelligence and machine learning — and in how digital systems actually work.
           </p>

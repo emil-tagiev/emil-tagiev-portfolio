@@ -160,6 +160,12 @@
   inset: 0;
   background: radial-gradient(60% 40% at 50% 100%, rgba(40, 170, 210, 0.3), transparent 70%);
 }
+.portrait-photo {
+  /* wrapper that carries the entrance (opacity, scale, blur), so the image's own filter is never animated */
+  position: relative;
+  height: 100%;
+  border-radius: 29px;
+}
 .portrait-img {
   position: relative;
   width: 100%;
@@ -191,17 +197,6 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.25),
     inset 0 0 0 1px rgba(255, 255, 255, 0.06),
     inset 0 -60px 80px -40px rgba(6, 7, 13, 0.9);
-}
-.portrait-scan {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 12%;
-  opacity: 0;
-  pointer-events: none;
-  background: linear-gradient(180deg, transparent, rgba(120, 190, 255, 0.35) 60%, rgba(220, 240, 255, 0.85) 98%, transparent);
-  mix-blend-mode: screen;
 }
 .portrait-tag {
   position: absolute;
@@ -2597,6 +2592,11 @@ input[type='range']::-moz-range-thumb {
 .infra-term .term-caret {
   margin-left: 0;
   width: 7px;
+}
+/* A real cursor stays solid while text is being typed and blinks when idle */
+.term-screen.is-typing .term-caret {
+  animation: none;
+  opacity: 1;
 }
 .infra-hint svg {
   display: inline-block;

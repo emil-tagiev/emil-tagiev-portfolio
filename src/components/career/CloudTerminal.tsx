@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useIsPresent } from 'framer-motion';
 import type { CloudTech } from '../../data/career';
 import { prefersReducedMotion } from '../../lib/hooks';
 import { WindowFrame } from '../ui/primitives';
@@ -30,23 +30,65 @@ function linesFor(t: CloudTech): Line[] {
   ];
 }
 
-/** Delay before the next step of the typing animation, in ms. */
-function delay(line: Line, typing: boolean) {
-  if (typing) return 22 + Math.random() * 34;
-  if (line.kind === 'cmd') return 260; // short pause after Enter
-  if (line.kind === 'head') return 150;
+/* Typing speed. The command is typed at a human pace; the output then
+   streams at one steady rate, character by character, with a short pause at
+   each line break and a slightly longer one before a heading. */
+const CMD_MS = 48; // per character of the command
+const OUT_MS = 12; // per character of the output
+const START_MS = 380; // window settles before typing begins
+const ENTER_MS = 360; // pause after the command, like pressing Enter
+
+function pauseBefore(line: Line, i: number) {
+  if (i === 0) return START_MS;
+  if (i === 1) return ENTER_MS;
+  if (line.kind === 'head') return 170;
   if (line.kind === 'gap') return 40;
-  return 85;
+  return 60;
+}
+
+interface Timing {
+  start: number[]; // ms at which each line's first character appears
+  rate: number[]; // ms per character on that line
+  begin: number[]; // ms at which the caret moves to that line
+  end: number; // ms when the last character is on screen
+}
+
+function timingFor(lines: Line[]): Timing {
+  const start: number[] = [];
+  const rate: number[] = [];
+  const begin: number[] = [];
+  let t = 0;
+  lines.forEach((l, i) => {
+    const pause = pauseBefore(l, i);
+    const r = l.kind === 'cmd' ? CMD_MS : OUT_MS;
+    begin.push(i === 0 ? 0 : t + pause * 0.5);
+    t += pause;
+    start.push(t);
+    rate.push(r);
+    t += l.text.length * r;
+  });
+  return { start, rate, begin, end: t };
+}
+
+/** How many characters of line i are visible at time `ms`. */
+function revealed(tm: Timing, lines: Line[], i: number, ms: number) {
+  if (ms < tm.start[i]) return 0;
+  return Math.min(lines[i].text.length, Math.floor((ms - tm.start[i]) / tm.rate[i]) + 1);
 }
 
 /**
  * A terminal window that "runs" `cloud-info <tech>` and prints what the
  * technology is, what it is used for and why Emil wants to learn it.
  *
- * Every line is laid out from the start and only revealed as it is typed,
- * so the window keeps one height and its connector never jumps. Screen
- * readers get the full text at once from a visually hidden copy. Clicking
- * inside the window skips the animation.
+ * Everything is typed character by character: the command at a human pace,
+ * then the output at a steady rate. One requestAnimationFrame clock drives
+ * it, so the speed is the same on any screen and nothing can type twice;
+ * when the window closes or another technology replaces it, its clock stops
+ * at once. Every line is laid out from the start and revealed as it is
+ * typed, so the window keeps one height and its connector never jumps.
+ * Screen readers get the full text at once from a visually hidden copy.
+ * Clicking inside the window finishes the typing; with reduced motion the
+ * text is shown straight away.
  */
 export function CloudTerminal({
   tech,
@@ -65,25 +107,40 @@ export function CloudTerminal({
   onHeight: (h: number) => void;
 }) {
   const lines = useMemo(() => linesFor(tech), [tech]);
-  const [step, setStep] = useState(() => (prefersReducedMotion() ? lines.length : 0));
-  const [chars, setChars] = useState(0);
+  const timing = useMemo(() => timingFor(lines), [lines]);
+  const present = useIsPresent();
+  const [ms, setMs] = useState(() => (prefersReducedMotion() ? Infinity : 0));
+  const skipped = useRef(false);
   const root = useRef<HTMLDivElement | null>(null);
-  const done = step >= lines.length;
+  const done = ms >= timing.end;
 
-  // Typing loop: the command types character by character, then output lines appear.
+  // Typing clock. It only re-renders when a new character (or the caret's
+  // line) changes, and stops as soon as the window starts to leave.
   useEffect(() => {
-    if (done) return;
-    const line = lines[step];
-    const typing = line.kind === 'cmd' && chars < line.text.length;
-    const t = window.setTimeout(() => {
-      if (typing) setChars((c) => c + 1);
-      else {
-        setStep((s) => s + 1);
-        setChars(0);
+    if (done || !present) return;
+    let raf = 0;
+    const t0 = performance.now() - ms;
+    let last = -1;
+    const tick = (now: number) => {
+      const t = skipped.current ? Infinity : now - t0;
+      // a compact fingerprint of what is visible: caret line + characters on it
+      let line = 0;
+      while (line + 1 < lines.length && t >= timing.begin[line + 1]) line++;
+      const key = t >= timing.end ? -2 : line * 10000 + revealed(timing, lines, line, t);
+      if (key !== last) {
+        last = key;
+        setMs(t >= timing.end ? Infinity : t);
       }
-    }, delay(line, typing));
-    return () => window.clearTimeout(t);
-  }, [step, chars, done, lines]);
+      if (t < timing.end) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+    // The clock starts once per window; `ms` is only read to resume after a pause.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [present, timing]);
+
+  let caretLine = 0;
+  while (caretLine + 1 < lines.length && ms >= timing.begin[caretLine + 1]) caretLine++;
 
   // Report the window's height so the parent can place it and its connector.
   useLayoutEffect(() => {
@@ -128,29 +185,27 @@ export function CloudTerminal({
         }
       >
         <div
-          className="term-screen"
+          className={`term-screen${done ? '' : ' is-typing'}`}
           aria-hidden="true"
           data-lenis-prevent
+          title={done ? undefined : 'Click to finish typing'}
           onClick={() => {
-            if (!done) setStep(lines.length);
+            if (!done) skipped.current = true;
           }}
         >
           {lines.map((l, i) => {
-            const pending = i > step || (i === step && l.kind !== 'cmd');
-            const typingNow = i === step && l.kind === 'cmd';
+            const shown = done ? l.text.length : revealed(timing, lines, i, ms);
+            const started = done || i <= caretLine;
             return (
-              <div key={i} className={`term-row k-${l.kind}${pending ? ' is-pending' : ''}`}>
+              <div key={i} className={`term-row k-${l.kind}${started ? '' : ' is-pending'}`}>
                 {l.kind === 'cmd' && <span className="term-ps">{PROMPT}</span>}
                 {l.kind === 'item' && <span className="term-bullet">›</span>}
-                {typingNow ? (
-                  <span>
-                    {l.text.slice(0, chars)}
-                    <span className="term-caret" />
-                    <span className="term-ghost">{l.text.slice(chars)}</span>
-                  </span>
-                ) : (
-                  <span>{l.text || ' '}</span>
-                )}
+                <span>
+                  {l.text.slice(0, shown)}
+                  {!done && i === caretLine && <span className="term-caret" />}
+                  {shown < l.text.length && <span className="term-ghost">{l.text.slice(shown)}</span>}
+                  {!l.text && '\u00a0'}
+                </span>
               </div>
             );
           })}

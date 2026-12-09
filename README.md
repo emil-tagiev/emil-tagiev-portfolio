@@ -100,6 +100,10 @@ src/
 - **Reduced motion:** smooth scrolling, reveals and camera flights are disabled; scenes slow to a near-standstill.
 - **No WebGL:** a CSS version of the universe with the same five destinations is shown.
 
+## Home portrait
+
+The photo's entrance waits until the image is downloaded and decoded, then the glass card rises in while the photo comes into focus (opacity, scale and a light blur on a wrapper element). The image's own CSS filter is never animated. `index.html` preloads the photo when a visit starts on the home page, with the same `srcset` as the `<img>`, so it downloads once and in parallel with the JavaScript.
+
 ## Contact and source code
 
 - **Email button.** A plain `mailto:` link does nothing on a computer without a mail app set up, so every email button and address on the site opens a small menu: **Mail** (the default mail app), **Gmail** or **Outlook** (both open a new message in the browser with the address and subject filled in). Links are built in `src/lib/mail.ts`; the menu is `src/components/ui/MailMenu.tsx`. It works with the keyboard (Enter/↓ to open, arrow keys, Esc) and is rendered outside the page sections so it is never cut off.
@@ -107,7 +111,7 @@ src/
 
 ## Cloud terminal (the #career page)
 
-Selecting a technology on the cloud infrastructure map opens a terminal window that "runs" `cloud-info <name>` and prints **what it is**, **what it is used for** and **why I want to learn it**. The window is tethered to its node by the same animated dashed connector as the project windows on the home page. Every line is laid out first and revealed as it types, so the window never changes size; screen readers get the whole text at once; with reduced motion it appears instantly. Text comes from `src/data/career.ts`; the component is `src/components/career/CloudTerminal.tsx`.
+Selecting a technology on the cloud infrastructure map opens a terminal window that "runs" `cloud-info <name>` and prints **what it is**, **what it is used for** and **why I want to learn it**. The window is tethered to its node by the same animated dashed connector as the project windows on the home page. Everything is typed character by character — the command at a human pace, the output at one steady rate — from a single `requestAnimationFrame` clock that stops the moment the window closes or another technology replaces it, so two sequences can never overlap. Lines are laid out first and revealed as they type, so the window never changes size; clicking the window finishes the typing; screen readers get the whole text at once; with reduced motion it appears instantly. Text comes from `src/data/career.ts`; the component is `src/components/career/CloudTerminal.tsx`.
 
 ## Cosmic Probe (the #mission page)
 

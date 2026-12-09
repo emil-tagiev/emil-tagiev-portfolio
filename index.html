@@ -9,6 +9,34 @@
     <meta property="og:title" content="Emil Tagiev — Portfolio" />
     <meta property="og:description" content="Information Technology student at ADA University exploring AI, cloud infrastructure and DevOps." />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <!--
+      The home page portrait, fetched in parallel with the JavaScript so the hero
+      can show it as soon as the page mounts. media="not all" keeps this tag inert;
+      the script below enables it only when the visit starts on the home page.
+      imagesrcset/imagesizes match the <img> in Portrait.tsx, so it downloads once.
+    -->
+    <link
+      id="portrait-preload"
+      rel="preload"
+      as="image"
+      type="image/webp"
+      href="/src/assets/portrait-900.webp"
+      imagesrcset="/src/assets/portrait-560.webp 560w, /src/assets/portrait-900.webp 900w"
+      imagesizes="(max-width: 900px) 80vw, 440px"
+      fetchpriority="high"
+      media="not all"
+    />
+    <script>
+      (function () {
+        var h = location.hash.replace('#', '');
+        var link = document.getElementById('portrait-preload');
+        if (!link || (h && h !== 'home')) return;
+        var active = link.cloneNode();
+        active.removeAttribute('id');
+        active.removeAttribute('media');
+        document.head.appendChild(active);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
