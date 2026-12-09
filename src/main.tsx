@@ -8,6 +8,7 @@ import './styles/ui.css';
 import './styles/layout.css';
 import './styles/universe.css';
 import './styles/pages.css';
+import './styles/mission.css';
 import App from './App';
 
 createRoot(document.getElementById('root')!).render(

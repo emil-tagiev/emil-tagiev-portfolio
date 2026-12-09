@@ -32,6 +32,7 @@ All text lives in `src/data/` — no need to touch components.
 | Cloud/DevOps technologies | `src/data/career.ts` |
 | About Me neural-network nodes | `src/data/about.ts` |
 | The five orbiting universe objects | `src/data/sections.ts` |
+| Cosmic Probe fragments, required count, secret debrief | `src/data/mission.ts` |
 | Portrait | `src/assets/portrait-*.webp` |
 
 ## Structure
@@ -39,10 +40,11 @@ All text lives in `src/data/` — no need to touch components.
 ```
 src/
   App.tsx               page shell, page transitions
-  pages/                Home, About, Projects, ProjectDetail, Interests, Career, Contact
+  pages/                Home, About, Projects, ProjectDetail, Interests, Career, Mission, Contact
   components/
     universe/           the Digital Universe (React wrapper + labels + tour)
     galaxy/             the Project Galaxy
+    mission/            Cosmic Probe game HUD + the classified debrief
     about/              neural network, chapter guide, stack layers, cloud scaling demo
     career/             cloud infrastructure map, CI/CD pipeline
     demos/              logic-gate simulator, terminal, line-follower simulation, classroom
@@ -50,6 +52,7 @@ src/
     layout/             navbar, footer, call-to-action
     ui/                 buttons, badges, reveal text, accordion, marquee, YouTube embed
   three/                Three.js scenes (loaded on demand)
+  game/                 Cosmic Probe engine (Canvas 2D), world layout, saved progress
   lib/                  router, navigation + transitions, smooth scroll, hooks
   data/                 all content
   styles/               design tokens and CSS
@@ -72,6 +75,17 @@ src/
 - **Keyboard:** every 3D object has a real button label — Tab to preview, Enter to travel. Focus moves to the new page after navigation.
 - **Reduced motion:** smooth scrolling, reveals and camera flights are disabled; scenes slow to a near-standstill.
 - **No WebGL:** a CSS version of the universe with the same five destinations is shown.
+
+## Cosmic Probe (the #mission page)
+
+An interactive mini-game, required for the course. A probe launches from the Sun; the player scans the three project planets, collects data fragments (skills, facts, jokes, quotes), avoids bug-asteroids and returns to the Sun to unlock a secret "Mission debrief".
+
+- **Canvas 2D, no game library.** `src/game/engine.ts` runs a fixed-step simulation (120 updates per second, so physics behave the same on a 60 Hz or 120 Hz screen) and draws each frame. Glows are pre-rendered sprites instead of `shadowBlur`, which keeps it fast on phones.
+- **React only for the HUD.** The engine sends events (scan complete, fragment collected, bug hit…) and `src/components/mission/CosmicProbe.tsx` turns them into the glass panels, so React re-renders a few times per mission, not every frame.
+- **Controls:** W A S D / arrow keys; on touch, drag anywhere to steer and swipe for a push. Esc or P pauses. The game pauses itself when you scroll away, switch tabs or click outside it.
+- **Progress:** leaving to open a project keeps the flight in memory; the unlocked debrief is remembered in `localStorage`.
+- **Accessibility:** keyboard playable, events announced to screen readers, reduced-motion mode removes shake, glitch and camera effects.
+- The page is loaded on demand (`React.lazy`), so it adds nothing to the first load of the rest of the site.
 
 ## Notes
 

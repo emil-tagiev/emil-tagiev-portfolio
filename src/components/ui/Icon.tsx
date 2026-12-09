@@ -38,6 +38,14 @@ const paths = {
   loader: 'M12 3a9 9 0 1 0 9 9',
   plus: 'M12 5v14M5 12h14',
   send: 'M4 12 20 4l-6 16-3-7z',
+  pause: 'M9 6v12M15 6v12',
+  expand: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+  collapse: 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5',
+  lock: 'M7.5 11V8a4.5 4.5 0 0 1 9 0v3M5.5 11h13v9.5h-13zM12 14.5v2.5',
+  unlock: 'M7.5 11V8a4.5 4.5 0 0 1 8.6-1.9M5.5 11h13v9.5h-13zM12 14.5v2.5',
+  list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
+  restart: 'M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4.5v4h4',
+  rocket: 'M12 2.8c2.8 1.9 4.6 5.1 4.6 8.9l-2.3 3.6H9.7l-2.3-3.6c0-3.8 1.8-7 4.6-8.9zM12 8.2a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM9.7 15.3 8.2 19l2.6-1.4M14.3 15.3l1.5 3.7-2.6-1.4',
 };
 
 export type IconName = keyof typeof paths;

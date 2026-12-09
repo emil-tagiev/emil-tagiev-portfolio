@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { useScrollFx } from '../lib/useScrollFx';
-import { Badge, Crosses } from '../components/ui/primitives';
+import { Badge, Crosses, RouteLink } from '../components/ui/primitives';
 import { RevealText } from '../components/ui/RevealText';
 import { ProjectGalaxy } from '../components/galaxy/ProjectGalaxy';
 import { profile } from '../data/profile';
@@ -22,6 +22,22 @@ export default function Projects() {
       </section>
       <section className="sec galaxy-sec" aria-label="Project galaxy">
         <ProjectGalaxy />
+        <Crosses />
+      </section>
+      <section className="sec" aria-labelledby="probe-teaser">
+        <div className="pad-s center stack">
+          <h2 id="probe-teaser" className="h-small" data-reveal>
+            Prefer to explore by flying?
+          </h2>
+          <p className="muted" data-reveal>
+            Pilot a small probe through these three projects in the Cosmic Probe mission.
+          </p>
+          <div data-reveal>
+            <RouteLink route="mission" variant="glass" warp color="#8b7cff" icon="arrowRight">
+              Launch the mission
+            </RouteLink>
+          </div>
+        </div>
         <Crosses />
       </section>
     </div>

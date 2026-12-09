@@ -11,6 +11,7 @@ export const routes = [
   'project-03',
   'interests',
   'career',
+  'mission',
   'contact',
 ] as const;
 
@@ -34,5 +35,6 @@ export const routeTitles: Record<Route, string> = {
   'project-03': 'EV3 Line-Following Robot — Emil Tagiev',
   interests: 'My Interests — Emil Tagiev',
   career: 'Career Goals — Emil Tagiev',
+  mission: 'Cosmic Probe — Emil Tagiev',
   contact: 'Contact — Emil Tagiev',
 };

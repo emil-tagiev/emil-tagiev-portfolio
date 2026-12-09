@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { NavigationProvider, useNav } from './lib/navigation';
 import { initSmoothScroll, scrollToTop, ScrollTrigger } from './lib/smooth';
@@ -16,6 +16,9 @@ import Interests from './pages/Interests';
 import Career from './pages/Career';
 import Contact from './pages/Contact';
 
+// The game page loads on demand, so it doesn't slow down the rest of the site.
+const Mission = lazy(() => import('./pages/Mission'));
+
 function Page({ route }: { route: Route }) {
   const project = projectByRoute(route);
   if (project) return <ProjectDetail project={project} />;
@@ -30,6 +33,12 @@ function Page({ route }: { route: Route }) {
       return <Career />;
     case 'contact':
       return <Contact />;
+    case 'mission':
+      return (
+        <Suspense fallback={<div className="page" />}>
+          <Mission />
+        </Suspense>
+      );
     default:
       return <Home />;
   }

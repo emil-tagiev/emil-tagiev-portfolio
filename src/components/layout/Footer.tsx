@@ -75,6 +75,7 @@ export function Footer() {
                 ['projects', 'My Projects'],
                 ['interests', 'My Interests'],
                 ['career', 'Career Goals'],
+                ['mission', 'Cosmic Probe'],
                 ['contact', 'Contact'],
               ] as [Route, string][]
             ).map(([r, label]) => (

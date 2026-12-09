@@ -54,5 +54,6 @@ export const navLinks: { route: Route; label: string }[] = [
   { route: 'projects', label: 'Projects' },
   { route: 'interests', label: 'Interests' },
   { route: 'career', label: 'Career' },
+  { route: 'mission', label: 'Mission' },
   { route: 'contact', label: 'Contact' },
 ];
