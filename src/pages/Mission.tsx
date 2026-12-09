@@ -45,11 +45,11 @@ export default function Mission() {
       <section className="sec page-hero mission-hero" aria-labelledby="mission-title">
         <div className="hero-glow soft violet" aria-hidden="true" />
         <div className="pad center stack">
-          <Badge icon="rocket">Interactive mission</Badge>
+          <Badge icon="rocket">Gamified About page</Badge>
           <RevealText as="h1" id="mission-title" immediate segs={['Cosmic ', { accent: 'Probe' }]} />
           <p className="lead" data-reveal>
-            A small game about my work. Launch a probe from the Sun, scan my three project planets, collect data fragments and steer around the bugs.
-            Finish the mission to unlock a classified file.
+            My About page as a game. Launch a probe from the Sun, scan my three project planets, collect data fragments about my skills and interests,
+            and steer around the bugs. Finish the mission to unlock a classified file: what I’m studying now, my near-term goals and a hidden project.
           </p>
         </div>
       </section>
