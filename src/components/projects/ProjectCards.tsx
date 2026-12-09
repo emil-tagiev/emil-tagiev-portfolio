@@ -2,14 +2,14 @@ import { useState, type CSSProperties, type MouseEvent } from 'react';
 import { projects, projectImages, type Project } from '../../data/projects';
 import { useNav } from '../../lib/navigation';
 import { hrefFor } from '../../lib/router';
-import { Icon, type IconName } from '../ui/Icon';
-
-const ICON: Record<Project['id'], IconName> = { '01': 'gate', '02': 'users', '03': 'robot' };
+import { Icon } from '../ui/Icon';
+import { ProjectArt } from './ProjectArt';
 
 /**
- * A project's picture. Tries each source in turn (photo, then video stills)
- * and falls back to a designed placeholder in the project's colour, so a
- * card never shows a broken image.
+ * A project's picture: animated artwork of the project, with the real photo
+ * (or a still from its video) shown on hover, darkened to sit in the design.
+ * On touch screens the photo is a small inset instead. Image sources are
+ * tried in turn, so a card never shows a broken image.
  */
 function ProjectImage({ project }: { project: Project }) {
   const sources = projectImages(project);
@@ -19,14 +19,22 @@ function ProjectImage({ project }: { project: Project }) {
 
   return (
     <span className={`pcard-media${loaded ? ' is-loaded' : ''}`}>
-      <span className="pcard-art" aria-hidden="true">
-        <Icon name={ICON[project.id]} size={34} />
-      </span>
+      <ProjectArt project={project} />
+      {loaded && (
+        <span className="pcard-hint" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 8h3l2-2.5h6L17 8h3v11H4z" />
+            <circle cx="12" cy="13" r="3.5" />
+          </svg>
+          Photo on hover
+        </span>
+      )}
       {!failed && (
         <img
           key={sources[i]}
           src={sources[i]}
-          alt={`Still from the ${project.short} project`}
+          className="pcard-photo"
+          alt={`Photo from the ${project.short} project`}
           width={1280}
           height={720}
           loading="lazy"

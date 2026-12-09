@@ -59,14 +59,6 @@
   background: linear-gradient(180deg, transparent 55%, rgba(10, 13, 23, 0.85) 100%);
   box-shadow: inset 0 -1px 0 var(--line);
 }
-.pcard-art {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: color-mix(in srgb, var(--c) 80%, white);
-  opacity: 0.7;
-}
 .pcard-media img {
   position: absolute;
   inset: 0;
@@ -75,20 +67,62 @@
   /* "cover" also crops the black bars of YouTube's 4:3 stills */
   object-fit: cover;
   opacity: 0;
-  transform: scale(1.03);
+  /* darkened and slightly desaturated, so a real photo sits in the dark design */
+  filter: brightness(0.74) saturate(0.82) contrast(1.06);
+  transform: scale(1.06);
   transition:
     opacity 0.6s var(--ease),
-    transform 0.8s var(--ease);
+    transform 0.9s var(--ease);
 }
-.pcard-media.is-loaded img {
+/* hover or keyboard focus: the animation gives way to the real photo */
+.pcard:hover .pcard-media.is-loaded img,
+.pcard:focus-visible .pcard-media.is-loaded img {
   opacity: 1;
-  transform: scale(1);
+  transform: scale(1.02);
 }
-.pcard-media.is-loaded .pcard-art {
+.pcard:hover .pcard-media.is-loaded .part,
+.pcard:focus-visible .pcard-media.is-loaded .part {
   opacity: 0;
 }
-.pcard:hover .pcard-media.is-loaded img {
-  transform: scale(1.04);
+.pcard-hint {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  color: var(--ink-2);
+  background: rgba(10, 13, 23, 0.6);
+  border: 1px solid var(--line-2);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: opacity 0.4s var(--ease);
+}
+.pcard:hover .pcard-hint,
+.pcard:focus-visible .pcard-hint {
+  opacity: 0;
+}
+/* phones and tablets cannot hover: show the photo as a small inset instead */
+@media (hover: none) {
+  .pcard-hint {
+    display: none;
+  }
+  .pcard-media.is-loaded img {
+    z-index: 1;
+    inset: auto 10px 10px auto;
+    width: 30%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+    border: 1px solid var(--line-3);
+    box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.8);
+    opacity: 1;
+    transform: none;
+  }
 }
 .pcard-body {
   display: grid;

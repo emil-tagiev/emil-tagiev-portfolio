@@ -1,0 +1,355 @@
+/* Animated artwork on the project cards (components/projects/ProjectArt.tsx).
+   currentColor is the project's colour, lifted a little toward white. */
+.part {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  color: color-mix(in srgb, var(--c) 85%, white);
+  transition: opacity 0.6s var(--ease);
+}
+.part.is-paused,
+.part.is-paused * {
+  animation-play-state: paused !important;
+}
+
+/* shared pieces */
+.pa-trace {
+  fill: none;
+  stroke: rgba(170, 185, 235, 0.2);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pa-live {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
+}
+.pa-pulse {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 6 120;
+  animation: pa-flow 1.4s linear infinite;
+}
+.pa-mono {
+  font: 500 11px var(--mono);
+  letter-spacing: 0.04em;
+  fill: var(--ink-2);
+}
+.pa-dim {
+  fill: var(--ink-3);
+}
+.pa-big {
+  font: 600 18px var(--font-display);
+  letter-spacing: -0.02em;
+  fill: var(--ink);
+}
+
+/* ───────── 01 logic gates: one truth-table row every 1.5 s ───────── */
+.pa-label {
+  font: 600 16px var(--font-display);
+  fill: var(--ink-2);
+}
+.pa-bit {
+  font: 600 14px var(--mono);
+  text-anchor: middle;
+  fill: var(--ink);
+}
+.pa-pad {
+  fill: rgba(12, 15, 28, 0.92);
+  stroke: rgba(170, 185, 235, 0.3);
+  stroke-width: 1.5;
+}
+.pa-pad-on {
+  fill: color-mix(in srgb, currentColor 22%, transparent);
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.pa-gate {
+  fill: rgba(14, 18, 32, 0.92);
+  stroke: rgba(190, 205, 250, 0.45);
+  stroke-width: 1.8;
+}
+.pa-gate-t {
+  font: 600 12px var(--mono);
+  letter-spacing: 0.08em;
+  fill: var(--ink-2);
+}
+.pa-led {
+  fill: #141a2c;
+  stroke: rgba(170, 185, 235, 0.35);
+  stroke-width: 1.5;
+}
+.pa-led-on {
+  fill: currentColor;
+}
+.pa-row {
+  fill: color-mix(in srgb, currentColor 16%, transparent);
+  stroke: color-mix(in srgb, currentColor 45%, transparent);
+  transform: translateY(60px);
+  animation: pa-row 6s step-end infinite;
+}
+.pa-a-off,
+.pa-b-off {
+  opacity: 0;
+}
+.pa-a {
+  animation: pa-a 6s step-end infinite;
+}
+.pa-a-off {
+  animation: pa-a-off 6s step-end infinite;
+}
+.pa-b {
+  animation: pa-b 6s step-end infinite;
+}
+.pa-b-off {
+  animation: pa-b-off 6s step-end infinite;
+}
+.pa-q {
+  animation: pa-q 6s step-end infinite;
+}
+
+/* ───────── 02 Hour of Code: blocks snap in, then 30 seats light up ───────── */
+.pa-window {
+  fill: rgba(10, 13, 24, 0.92);
+  stroke: rgba(170, 185, 235, 0.18);
+}
+.pa-blk {
+  animation: pa-blk 8s var(--ease) infinite both;
+  animation-delay: calc(var(--i) * 0.45s);
+}
+.pa-blk text {
+  font: 600 12.5px var(--font);
+  fill: #fff;
+}
+.pa-blk-a rect,
+rect.pa-blk-a {
+  fill: #7a69ee;
+}
+.pa-blk-b rect,
+rect.pa-blk-b {
+  fill: #1f9fd6;
+}
+.pa-blk-c rect,
+rect.pa-blk-c {
+  fill: #3b7fe0;
+}
+.pa-blk-d rect,
+rect.pa-blk-d {
+  fill: #a46ae6;
+}
+.pa-caret {
+  fill: #fff;
+  animation: pa-blink 1s steps(1) infinite;
+}
+.pa-link {
+  fill: none;
+  stroke: color-mix(in srgb, currentColor 70%, transparent);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 6;
+  animation: pa-march 1s linear infinite;
+}
+.pa-link-dot {
+  fill: var(--cyan);
+}
+.pa-seat {
+  fill: currentColor;
+  stroke: rgba(170, 185, 235, 0.2);
+  animation: pa-seat 8s var(--ease) infinite both;
+  animation-delay: calc(2.4s + var(--i) * 0.06s);
+}
+
+/* ───────── 03 robot: the trail and the robot share SMIL's clock ───────── */
+.pa-tape-edge {
+  fill: none;
+  stroke: rgba(170, 185, 235, 0.1);
+  stroke-width: 22;
+}
+.pa-tape {
+  fill: none;
+  stroke: #04050a;
+  stroke-width: 16;
+}
+.pa-tape-glow {
+  fill: none;
+  stroke: color-mix(in srgb, currentColor 30%, transparent);
+  stroke-width: 1.2;
+  stroke-dasharray: 2 6;
+}
+.pa-trail {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 16 84;
+  stroke-dashoffset: 16;
+}
+.pa-wheel {
+  fill: #0b0e18;
+  stroke: rgba(170, 185, 235, 0.35);
+}
+.pa-bot {
+  fill: #182036;
+  stroke: color-mix(in srgb, currentColor 60%, transparent);
+  stroke-width: 1.5;
+}
+.pa-sensor {
+  fill: currentColor;
+}
+.pa-bot-led {
+  fill: currentColor;
+  animation: pa-blink 1.2s steps(1) infinite;
+}
+.pa-bar {
+  fill: currentColor;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: pa-bar 1.1s var(--ease-io) infinite alternate;
+  animation-delay: calc(var(--i) * -0.22s);
+}
+
+@keyframes pa-flow {
+  from {
+    stroke-dashoffset: 126;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pa-march {
+  to {
+    stroke-dashoffset: -11;
+  }
+}
+@keyframes pa-blink {
+  50% {
+    opacity: 0;
+  }
+}
+/* truth table rows: 0·0, 0·1, 1·0, 1·1 */
+@keyframes pa-row {
+  0% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(20px);
+  }
+  50% {
+    transform: translateY(40px);
+  }
+  75%,
+  100% {
+    transform: translateY(60px);
+  }
+}
+@keyframes pa-a {
+  0% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes pa-a-off {
+  0% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes pa-b {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+  75%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes pa-b-off {
+  0% {
+    opacity: 1;
+  }
+  25% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  75%,
+  100% {
+    opacity: 0;
+  }
+}
+/* the LED lights a moment after both inputs are 1 */
+@keyframes pa-q {
+  0% {
+    opacity: 0;
+  }
+  78%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes pa-blk {
+  0% {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  6%,
+  86% {
+    opacity: 1;
+    transform: none;
+  }
+  94%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes pa-seat {
+  0% {
+    fill: rgba(170, 185, 235, 0.12);
+  }
+  5%,
+  80% {
+    fill: currentColor;
+  }
+  92%,
+  100% {
+    fill: rgba(170, 185, 235, 0.12);
+  }
+}
+@keyframes pa-bar {
+  from {
+    transform: scaleY(0.3);
+    opacity: 0.5;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+/* still frame: A = 1, B = 1, the LED on, the program written, every seat lit */
+@media (prefers-reduced-motion: reduce) {
+  .part * {
+    animation: none !important;
+  }
+}
