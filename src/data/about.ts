@@ -1,3 +1,6 @@
+import type { Route } from '../lib/router';
+import type { IconName } from '../components/ui/Icon';
+
 export interface NeuralNode {
   id: string;
   label: string;
@@ -80,4 +83,69 @@ export const stackLayers = [
   { name: 'Hardware', note: 'Processors, memory — and transistors, like in Project 01' },
   { name: 'Networks', note: 'How data moves between machines' },
   { name: 'Digital infrastructure', note: 'Data centres and the cloud that run it all' },
+];
+
+export interface Activity {
+  id: string;
+  icon: IconName;
+  /** Where it happened, shown as a small kicker. */
+  where: string;
+  title: string;
+  text: string;
+  route: Route;
+  link: string;
+}
+
+/**
+ * What Emil has done so far. Every line comes from the project descriptions
+ * he provided — add new activities here (outside the course too) as they happen.
+ */
+export const activities: Activity[] = [
+  {
+    id: 'hour-of-code',
+    icon: 'users',
+    where: 'SITE 1101 · Project 02 · School No. 60',
+    title: 'Ran an Hour of Code event for 30 students',
+    text: 'With my team, I organized and ran an Hour of Code at School No. 60. We guided 30 students through introductory programming in Microsoft MakeCode, and every participant received a certificate.',
+    route: 'project-02',
+    link: 'The event',
+  },
+  {
+    id: 'logic-gates',
+    icon: 'gate',
+    where: 'SITE 1101 · Project 01',
+    title: 'Built logic gates from transistors',
+    text: 'NOT, AND and OR gates on a breadboard from transistors, resistors, pushbuttons and LEDs, tested and explained in a step-by-step video.',
+    route: 'project-01',
+    link: 'The circuits',
+  },
+  {
+    id: 'robot',
+    icon: 'robot',
+    where: 'SITE 1101 · Project 03 · MakerSpace',
+    title: 'Programmed a line-following robot',
+    text: 'A LEGO Mindstorms EV3 robot written in JavaScript in Microsoft MakeCode, tuned over several test sessions and tried on two different line surfaces.',
+    route: 'project-03',
+    link: 'The robot',
+  },
+  {
+    id: 'website',
+    icon: 'code',
+    where: 'SITE 1101 · Personal website',
+    title: 'Built and published this website',
+    text: 'Developed with an AI coding assistant in React and TypeScript, tracked with Git, hosted on GitHub Pages — including Cosmic Probe, the game version of this page.',
+    route: 'mission',
+    link: 'Play Cosmic Probe',
+  },
+];
+
+/** Skills practised in the activities above. */
+export const skillsPractised = [
+  'JavaScript (Microsoft MakeCode)',
+  'Breadboard electronics',
+  'Robotics with LEGO EV3',
+  'Teaching and event organization',
+  'Video recording and editing',
+  'Git and GitHub',
+  'Teamwork',
 ];
